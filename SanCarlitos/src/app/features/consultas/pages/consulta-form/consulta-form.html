@@ -1,0 +1,131 @@
+<p>
+<h2 mat-dialog-title>{{ titulo }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="formulario">
+
+    <!-- Mascota -->
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Mascota</mat-label>
+      <mat-select formControlName="mascotaId">
+        @for (mascota of mascotas; track mascota.id) {
+          <mat-option [value]="mascota.id">
+            {{ mascota.nombre }} - {{ mascota.especie }}
+          </mat-option>
+        }
+      </mat-select>
+
+      @if (formulario.get('mascotaId')?.hasError('required') &&
+           formulario.get('mascotaId')?.touched) {
+        <mat-error>Debe seleccionar una mascota</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Veterinario -->
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Veterinario</mat-label>
+      <mat-select formControlName="veterinarioId">
+        @for (veterinario of veterinarios; track veterinario.id) {
+          <mat-option [value]="veterinario.id">
+            {{ veterinario.nombre }} {{ veterinario.apellido }}
+            - {{ veterinario.especialidad }}
+          </mat-option>
+        }
+      </mat-select>
+
+      @if (formulario.get('veterinarioId')?.hasError('required') &&
+           formulario.get('veterinarioId')?.touched) {
+        <mat-error>Debe seleccionar un veterinario</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Fecha y hora -->
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Fecha y hora de consulta</mat-label>
+      <input
+        matInput
+        type="datetime-local"
+        formControlName="fechaConsulta">
+
+      @if (formulario.get('fechaConsulta')?.hasError('required') &&
+           formulario.get('fechaConsulta')?.touched) {
+        <mat-error>La fecha de consulta es obligatoria</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Motivo -->
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Motivo de consulta</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        maxlength="200"
+        formControlName="motivo">
+      </textarea>
+
+      @if (formulario.get('motivo')?.hasError('required') &&
+           formulario.get('motivo')?.touched) {
+        <mat-error>El motivo es obligatorio</mat-error>
+      }
+
+      @if (formulario.get('motivo')?.hasError('maxlength')) {
+        <mat-error>El motivo no puede superar los 200 caracteres</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Diagnóstico -->
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Diagnóstico</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        maxlength="500"
+        formControlName="diagnostico">
+      </textarea>
+
+      @if (formulario.get('diagnostico')?.hasError('maxlength')) {
+        <mat-error>El diagnóstico no puede superar los 500 caracteres</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Costo -->
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Costo</mat-label>
+      <input
+        matInput
+        type="number"
+        min="0"
+        max="1000000"
+        step="0.01"
+        formControlName="costo">
+
+      @if (formulario.get('costo')?.hasError('required') &&
+           formulario.get('costo')?.touched) {
+        <mat-error>El costo es obligatorio</mat-error>
+      }
+
+      @if (formulario.get('costo')?.hasError('min')) {
+        <mat-error>El costo no puede ser negativo</mat-error>
+      }
+
+      @if (formulario.get('costo')?.hasError('max')) {
+        <mat-error>El costo no puede superar 1.000.000</mat-error>
+      }
+    </mat-form-field>
+
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancelar()">
+    Cancelar
+  </button>
+
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="guardar()">
+    Guardar
+  </button>
+</mat-dialog-actions>

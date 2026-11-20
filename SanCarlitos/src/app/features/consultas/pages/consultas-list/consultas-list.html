@@ -1,0 +1,124 @@
+
+<div class="contenedor">
+
+  <div class="encabezado">
+    <div>
+      <h1>Gestión de consultas</h1>
+      <p>Administración de consultas veterinarias registradas</p>
+    </div>
+
+    <button mat-flat-button color="primary" (click)="nuevo()">
+      <mat-icon>add</mat-icon>
+      Nueva consulta
+    </button>
+  </div>
+
+  <mat-form-field appearance="outline" class="buscador">
+    <mat-label>Buscar consulta</mat-label>
+    <input
+      matInput
+      placeholder="Mascota, veterinario o motivo"
+      (keyup)="buscar($event)">
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <div class="tabla-contenedor">
+
+    <table mat-table [dataSource]="dataSource" matSort>
+
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+        <td mat-cell *matCellDef="let consulta">
+          {{ consulta.id }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="mascotaNombre">
+        <th mat-header-cell *matHeaderCellDef> Mascota </th>
+        <td mat-cell *matCellDef="let consulta">
+          {{ consulta.mascotaNombre }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="veterinarioNombre">
+        <th mat-header-cell *matHeaderCellDef> Veterinario </th>
+        <td mat-cell *matCellDef="let consulta">
+          {{ consulta.veterinarioNombre }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="fechaConsulta">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Fecha de consulta
+        </th>
+        <td mat-cell *matCellDef="let consulta">
+          {{ consulta.fechaConsulta | date:'dd/MM/yyyy HH:mm' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="motivo">
+        <th mat-header-cell *matHeaderCellDef>Motivo</th>
+        <td mat-cell *matCellDef="let consulta">
+          {{ consulta.motivo }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="diagnostico">
+        <th mat-header-cell *matHeaderCellDef>Diagnóstico</th>
+        <td mat-cell *matCellDef="let consulta">
+          {{ consulta.diagnostico || 'Sin diagnóstico' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="costo">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Costo
+        </th>
+        <td mat-cell *matCellDef="let consulta">
+          {{ consulta.costo | number:'1.2-2' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <td mat-cell *matCellDef="let consulta">
+
+          <button
+            mat-icon-button
+            color="primary"
+            matTooltip="Editar consulta"
+            (click)="editar(consulta)">
+            <mat-icon>edit</mat-icon>
+          </button>
+
+          <button
+            mat-icon-button
+            color="warn"
+            matTooltip="Eliminar consulta"
+            (click)="eliminar(consulta)">
+            <mat-icon>delete</mat-icon>
+          </button>
+
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let row; columns: columnas"></tr>
+
+      <tr *matNoDataRow>
+        <td colspan="8" class="sin-datos">
+          No se encontraron consultas.
+        </td>
+      </tr>
+
+    </table>
+
+    <mat-paginator
+      [pageSize]="5"
+      [pageSizeOptions]="[5, 10, 20]"
+      showFirstLastButtons>
+    </mat-paginator>
+
+  </div>
+
+</div>

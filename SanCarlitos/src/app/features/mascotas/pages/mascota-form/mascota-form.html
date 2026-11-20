@@ -1,0 +1,90 @@
+
+<h2 mat-dialog-title>{{ titulo }}</h2>
+
+<mat-dialog-content>
+
+  <form [formGroup]="formulario">
+
+
+    
+  <hr>
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Nombre</mat-label>
+      <input matInput formControlName="nombre">
+
+      @if (formulario.get('nombre')?.hasError('required') &&
+           formulario.get('nombre')?.touched) {
+        <mat-error>El nombre es obligatorio</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Especie</mat-label>
+      <mat-select formControlName="especie">
+        <mat-option value="Perro">Perro</mat-option>
+        <mat-option value="Gato">Gato</mat-option>
+        <mat-option value="Ave">Ave</mat-option>
+        <mat-option value="Otro">Otro</mat-option>
+      </mat-select>
+
+      @if (formulario.get('especie')?.hasError('required') &&
+           formulario.get('especie')?.touched) {
+        <mat-error>La especie es obligatoria</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Raza</mat-label>
+      <input matInput formControlName="raza">
+
+      @if (formulario.get('raza')?.hasError('required') &&
+           formulario.get('raza')?.touched) {
+        <mat-error>La raza es obligatoria</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Sexo</mat-label>
+      <mat-select formControlName="sexo">
+        <mat-option value="Macho">Macho</mat-option>
+        <mat-option value="Hembra">Hembra</mat-option>
+      </mat-select>
+
+      @if (formulario.get('sexo')?.hasError('required') &&
+           formulario.get('sexo')?.touched) {
+        <mat-error>El sexo es obligatorio</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Fecha de nacimiento</mat-label>
+      <input matInput type="date" formControlName="fechaNacimiento">
+
+      @if (formulario.get('fechaNacimiento')?.hasError('required') &&
+           formulario.get('fechaNacimiento')?.touched) {
+        <mat-error>La fecha de nacimiento es obligatoria</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>ID del propietario</mat-label>
+      <input matInput type="number" formControlName="propietarioId">
+
+      @if (formulario.get('propietarioId')?.hasError('required') &&
+           formulario.get('propietarioId')?.touched) {
+        <mat-error>Debe seleccionar un propietario</mat-error>
+      }
+    </mat-form-field>
+
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancelar()">
+    Cancelar
+  </button>
+
+  <button mat-flat-button color="primary" (click)="guardar()">
+    Guardar
+  </button>
+</mat-dialog-actions>
