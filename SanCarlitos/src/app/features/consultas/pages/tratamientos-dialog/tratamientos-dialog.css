@@ -1,0 +1,42 @@
+.consulta-info {
+  padding: 10px 0;
+}
+
+.consulta-info p {
+  margin: 8px 0;
+}
+
+.loading,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 10px;
+  text-align: center;
+  gap: 10px;
+}
+
+.tratamientos-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 20px 0;
+}
+
+.tratamiento-item {
+  border-radius: 10px;
+}
+
+.tratamiento-item mat-card-content {
+  padding-top: 15px;
+}
+
+.tratamiento-item p {
+  margin: 10px 0;
+}
+
+mat-dialog-content {
+  min-height: 180px;
+  max-height: 65vh;
+}

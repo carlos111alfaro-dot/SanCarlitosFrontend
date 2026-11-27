@@ -1,131 +1,517 @@
-<p>
-<h2 mat-dialog-title>{{ titulo }}</h2>
 
-<mat-dialog-content>
-  <form [formGroup]="formulario">
+<div class="page-container">
 
-    <!-- Mascota -->
-    <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Mascota</mat-label>
-      <mat-select formControlName="mascotaId">
-        @for (mascota of mascotas; track mascota.id) {
-          <mat-option [value]="mascota.id">
-            {{ mascota.nombre }} - {{ mascota.especie }}
-          </mat-option>
-        }
-      </mat-select>
+  <!-- ENCABEZADO -->
+  <header class="page-header">
+    <div class="header-info">
+      <div class="header-icon">
+        <mat-icon>medical_services</mat-icon>
+      </div>
 
-      @if (formulario.get('mascotaId')?.hasError('required') &&
-           formulario.get('mascotaId')?.touched) {
-        <mat-error>Debe seleccionar una mascota</mat-error>
-      }
-    </mat-form-field>
+      <div>
+        <h1>Nueva consulta médica</h1>
+        <p>Registro de atención veterinaria y detalle de servicios</p>
+      </div>
+    </div>
 
-    <!-- Veterinario -->
-    <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Veterinario</mat-label>
-      <mat-select formControlName="veterinarioId">
-        @for (veterinario of veterinarios; track veterinario.id) {
-          <mat-option [value]="veterinario.id">
-            {{ veterinario.nombre }} {{ veterinario.apellido }}
-            - {{ veterinario.especialidad }}
-          </mat-option>
-        }
-      </mat-select>
+    <div class="header-status">
+      <span class="status-dot"></span>
+      Nueva consulta
+    </div>
+  </header>
 
-      @if (formulario.get('veterinarioId')?.hasError('required') &&
-           formulario.get('veterinarioId')?.touched) {
-        <mat-error>Debe seleccionar un veterinario</mat-error>
-      }
-    </mat-form-field>
+  <form [formGroup]="formulario" (ngSubmit)="guardar()">
+    <div class="main-layout">
 
-    <!-- Fecha y hora -->
-    <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Fecha y hora de consulta</mat-label>
-      <input
-        matInput
-        type="datetime-local"
-        formControlName="fechaConsulta">
+      <!-- COLUMNA PRINCIPAL -->
+      <div class="main-content">
 
-      @if (formulario.get('fechaConsulta')?.hasError('required') &&
-           formulario.get('fechaConsulta')?.touched) {
-        <mat-error>La fecha de consulta es obligatoria</mat-error>
-      }
-    </mat-form-field>
+        <!-- INFORMACIÓN GENERAL -->
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <span class="section-number">01</span>
+              <h2>Información general</h2>
+              <p>Datos del paciente y responsable de la atención</p>
+            </div>
 
-    <!-- Motivo -->
-    <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Motivo de consulta</mat-label>
-      <textarea
-        matInput
-        rows="3"
-        maxlength="200"
-        formControlName="motivo">
-      </textarea>
+            <mat-icon class="heading-icon">assignment_ind</mat-icon>
+          </div>
 
-      @if (formulario.get('motivo')?.hasError('required') &&
-           formulario.get('motivo')?.touched) {
-        <mat-error>El motivo es obligatorio</mat-error>
-      }
+          <div class="panel-body">
+            <div class="form-grid">
 
-      @if (formulario.get('motivo')?.hasError('maxlength')) {
-        <mat-error>El motivo no puede superar los 200 caracteres</mat-error>
-      }
-    </mat-form-field>
+              <!-- PROPIETARIO -->
+              <mat-form-field appearance="outline">
+                <mat-label>Propietario</mat-label>
 
-    <!-- Diagnóstico -->
-    <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Diagnóstico</mat-label>
-      <textarea
-        matInput
-        rows="3"
-        maxlength="500"
-        formControlName="diagnostico">
-      </textarea>
+                <mat-select
+                  formControlName="propietarioId"
+                  (selectionChange)="cambiarPropietario($event.value)"
+                  [disabled]="cargandoListas">
 
-      @if (formulario.get('diagnostico')?.hasError('maxlength')) {
-        <mat-error>El diagnóstico no puede superar los 500 caracteres</mat-error>
-      }
-    </mat-form-field>
+                  <mat-option [value]="null">
+                    Seleccione un propietario
+                  </mat-option>
 
-    <!-- Costo -->
-    <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Costo</mat-label>
-      <input
-        matInput
-        type="number"
-        min="0"
-        max="1000000"
-        step="0.01"
-        formControlName="costo">
+                  @for (propietario of propietarios; track propietario.id) {
+                    <mat-option [value]="propietario.id">
+                      {{ nombrePropietario(propietario) }}
+                    </mat-option>
+                  }
+                </mat-select>
 
-      @if (formulario.get('costo')?.hasError('required') &&
-           formulario.get('costo')?.touched) {
-        <mat-error>El costo es obligatorio</mat-error>
-      }
+                <mat-icon matPrefix>person</mat-icon>
 
-      @if (formulario.get('costo')?.hasError('min')) {
-        <mat-error>El costo no puede ser negativo</mat-error>
-      }
+                @if (
+                  formulario.get('propietarioId')?.hasError('required') &&
+                  formulario.get('propietarioId')?.touched
+                ) {
+                  <mat-error>Seleccione un propietario</mat-error>
+                }
+              </mat-form-field>
 
-      @if (formulario.get('costo')?.hasError('max')) {
-        <mat-error>El costo no puede superar 1.000.000</mat-error>
-      }
-    </mat-form-field>
+              <!-- MASCOTA -->
+              <mat-form-field appearance="outline">
+                <mat-label>Mascota</mat-label>
 
+                <mat-select
+                  formControlName="mascotaId"
+                  [disabled]="
+                    cargandoListas ||
+                    !formulario.get('propietarioId')?.value
+                  ">
+
+                  <mat-option [value]="null">
+                    Seleccione una mascota
+                  </mat-option>
+
+                  @for (mascota of mascotasFiltradas; track mascota.id) {
+                    <mat-option [value]="mascota.id">
+                      {{ nombreMascota(mascota) }}
+                    </mat-option>
+                  }
+                </mat-select>
+
+                <mat-icon matPrefix>pets</mat-icon>
+
+                @if (
+                  formulario.get('mascotaId')?.hasError('required') &&
+                  formulario.get('mascotaId')?.touched
+                ) {
+                  <mat-error>Seleccione una mascota</mat-error>
+                }
+
+                @if (
+                  formulario.get('propietarioId')?.value &&
+                  mascotasFiltradas.length === 0 &&
+                  !cargandoListas
+                ) {
+                  <mat-hint>
+                    Este propietario no tiene mascotas disponibles.
+                  </mat-hint>
+                }
+              </mat-form-field>
+
+              <!-- VETERINARIO -->
+              <mat-form-field appearance="outline">
+                <mat-label>Veterinario</mat-label>
+
+                <mat-select
+                  formControlName="veterinarioId"
+                  [disabled]="cargandoListas">
+
+                  <mat-option [value]="null">
+                    Seleccione un veterinario
+                  </mat-option>
+
+                  @for (veterinario of veterinarios; track veterinario.id) {
+                    <mat-option [value]="veterinario.id">
+                      {{ nombreVeterinario(veterinario) }}
+                    </mat-option>
+                  }
+                </mat-select>
+
+                <mat-icon matPrefix>medical_services</mat-icon>
+
+                @if (
+                  formulario.get('veterinarioId')?.hasError('required') &&
+                  formulario.get('veterinarioId')?.touched
+                ) {
+                  <mat-error>Seleccione un veterinario</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- FECHA Y HORA -->
+              <mat-form-field appearance="outline">
+                <mat-label>Fecha y hora</mat-label>
+
+                <input
+                  matInput
+                  type="datetime-local"
+                  formControlName="fechaConsulta">
+
+                <mat-icon matPrefix>calendar_today</mat-icon>
+
+                @if (
+                  formulario.get('fechaConsulta')?.hasError('required') &&
+                  formulario.get('fechaConsulta')?.touched
+                ) {
+                  <mat-error>La fecha es obligatoria</mat-error>
+                }
+              </mat-form-field>
+
+              <!-- COSTO DE CONSULTA -->
+              <mat-form-field appearance="outline">
+                <mat-label>Costo de consulta</mat-label>
+
+                <input
+                  matInput
+                  type="number"
+                  min="0"
+                  formControlName="costo"
+                  placeholder="0.00">
+
+                <mat-icon matPrefix>payments</mat-icon>
+                <span matTextSuffix>Bs.</span>
+
+                @if (
+                  formulario.get('costo')?.invalid &&
+                  formulario.get('costo')?.touched
+                ) {
+                  <mat-error>Ingrese un costo válido</mat-error>
+                }
+              </mat-form-field>
+
+            </div>
+
+            <!-- MOTIVO -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Motivo de consulta</mat-label>
+
+              <textarea
+                matInput
+                rows="3"
+                maxlength="250"
+                formControlName="motivo"
+                placeholder="Describa el motivo de la atención veterinaria...">
+              </textarea>
+
+              @if (
+                formulario.get('motivo')?.hasError('required') &&
+                formulario.get('motivo')?.touched
+              ) {
+                <mat-error>El motivo es obligatorio</mat-error>
+              }
+
+              @if (
+                formulario.get('motivo')?.hasError('minlength') &&
+                formulario.get('motivo')?.touched
+              ) {
+                <mat-error>Ingrese al menos 3 caracteres</mat-error>
+              }
+
+              @if (
+                formulario.get('motivo')?.hasError('maxlength') &&
+                formulario.get('motivo')?.touched
+              ) {
+                <mat-error>El motivo no debe superar 250 caracteres</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- DIAGNÓSTICO: CAMPO NUEVO -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Diagnóstico</mat-label>
+
+              <textarea
+                matInput
+                rows="4"
+                maxlength="1000"
+                formControlName="diagnostico"
+                placeholder="Describa el diagnóstico del paciente...">
+              </textarea>
+
+              <mat-hint align="end">
+                {{ formulario.get('diagnostico')?.value?.length || 0 }}/1000
+              </mat-hint>
+
+              @if (
+                formulario.get('diagnostico')?.hasError('maxlength') &&
+                formulario.get('diagnostico')?.touched
+              ) {
+                <mat-error>
+                  El diagnóstico no debe superar 1000 caracteres
+                </mat-error>
+              }
+            </mat-form-field>
+
+          </div>
+        </section>
+
+        <!-- DETALLE DE TRATAMIENTOS -->
+        <section class="panel detail-panel">
+
+          <div class="panel-heading detail-heading">
+            <div>
+              <span class="section-number">02</span>
+              <h2>Detalle de tratamientos</h2>
+              <p>Productos, medicamentos y servicios aplicados al paciente</p>
+            </div>
+
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              class="add-button"
+              (click)="agregarTratamiento()">
+
+              <mat-icon>add</mat-icon>
+              Agregar detalle
+            </button>
+          </div>
+
+          <div class="panel-body">
+
+            <div class="detail-label">
+              <span>DETALLE DEL SERVICIO</span>
+              <span>IMPORTE</span>
+            </div>
+
+            <div formArrayName="tratamientos" class="detail-list">
+
+              @for (tratamiento of tratamientos.controls; track $index) {
+                <div class="detail-item" [formGroupName]="$index">
+
+                  <!-- ENCABEZADO DEL TRATAMIENTO -->
+                  <div class="item-top">
+                    <div class="item-title">
+                      <span class="item-number">
+                        {{ ($index + 1).toString().padStart(2, '0') }}
+                      </span>
+
+                      <div>
+                        <strong>Tratamiento {{ $index + 1 }}</strong>
+                        <small>Detalle del servicio veterinario</small>
+                      </div>
+                    </div>
+
+                    <button
+                      mat-icon-button
+                      type="button"
+                      class="delete-button"
+                      [disabled]="tratamientos.length === 1"
+                      (click)="eliminarTratamiento($index)"
+                      aria-label="Eliminar tratamiento">
+
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+                  </div>
+
+                  <!-- CAMPOS DEL TRATAMIENTO -->
+                  <div class="item-fields">
+
+                    <mat-form-field
+                      appearance="outline"
+                      class="field-description">
+
+                      <mat-label>Descripción del tratamiento</mat-label>
+
+                      <input
+                        matInput
+                        formControlName="descripcion"
+                        placeholder="Ej. Desparasitación">
+
+                      @if (
+                        tratamiento.get('descripcion')?.invalid &&
+                        tratamiento.get('descripcion')?.touched
+                      ) {
+                        <mat-error>Ingrese una descripción</mat-error>
+                      }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Medicamento</mat-label>
+
+                      <input
+                        matInput
+                        formControlName="medicamento"
+                        placeholder="Nombre del medicamento">
+
+                      @if (
+                        tratamiento.get('medicamento')?.invalid &&
+                        tratamiento.get('medicamento')?.touched
+                      ) {
+                        <mat-error>Campo obligatorio</mat-error>
+                      }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Dosis</mat-label>
+
+                      <input
+                        matInput
+                        formControlName="dosis"
+                        placeholder="Ej. 5 ml">
+
+                      @if (
+                        tratamiento.get('dosis')?.invalid &&
+                        tratamiento.get('dosis')?.touched
+                      ) {
+                        <mat-error>Ingrese la dosis</mat-error>
+                      }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Duración</mat-label>
+
+                      <input
+                        matInput
+                        type="number"
+                        min="1"
+                        formControlName="duracionDias">
+
+                      <span matTextSuffix>días</span>
+
+                      @if (
+                        tratamiento.get('duracionDias')?.invalid &&
+                        tratamiento.get('duracionDias')?.touched
+                      ) {
+                        <mat-error>Duración inválida</mat-error>
+                      }
+                    </mat-form-field>
+
+                    <mat-form-field
+                      appearance="outline"
+                      class="field-price">
+
+                      <mat-label>Precio</mat-label>
+
+                      <input
+                        matInput
+                        type="number"
+                        min="0"
+                        formControlName="costo">
+
+                      <span matTextPrefix>Bs. </span>
+
+                      @if (
+                        tratamiento.get('costo')?.invalid &&
+                        tratamiento.get('costo')?.touched
+                      ) {
+                        <mat-error>Precio inválido</mat-error>
+                      }
+                    </mat-form-field>
+
+                  </div>
+                </div>
+              }
+
+            </div>
+
+            <div class="detail-footer">
+              <mat-icon>info_outline</mat-icon>
+              <span>
+                Los importes de los tratamientos se sumarán automáticamente al total.
+              </span>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+
+      <!-- COLUMNA LATERAL: RESUMEN -->
+      <aside class="summary-column">
+
+        <section class="summary-panel">
+
+          <div class="summary-header">
+            <div class="summary-icon">
+              <mat-icon>receipt_long</mat-icon>
+            </div>
+
+            <div>
+              <h2>Resumen de consulta</h2>
+              <p>Detalle económico</p>
+            </div>
+          </div>
+
+          <div class="summary-body">
+
+            <div class="summary-count">
+              <span>Tratamientos agregados</span>
+              <strong>{{ tratamientos.length }}</strong>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="summary-line">
+              <span>Consulta médica</span>
+              <strong>
+                {{ formulario.get('costo')?.value || 0 | number:'1.2-2' }} Bs.
+              </strong>
+            </div>
+
+            <div class="summary-line">
+              <span>Tratamientos</span>
+              <strong>{{ costoTratamientos | number:'1.2-2' }} Bs.</strong>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="total-label">TOTAL A PAGAR</div>
+
+            <div class="total-amount">
+              <span>Bs.</span>
+              {{ costoTotal | number:'1.2-2' }}
+            </div>
+
+            <p class="summary-note">
+              <mat-icon>verified_user</mat-icon>
+              El total incluye la consulta y todos los tratamientos registrados.
+            </p>
+
+          </div>
+        </section>
+
+        <!-- ACCIONES -->
+        <section class="actions-panel">
+
+          <button
+            mat-stroked-button
+            type="button"
+            class="cancel-button"
+            (click)="cancelar()"
+            [disabled]="guardando">
+
+            Cancelar
+          </button>
+
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            class="save-button"
+            [disabled]="guardando || cargandoListas">
+
+            @if (guardando) {
+              <mat-spinner diameter="19"></mat-spinner>
+              Registrando...
+            } @else {
+              Registrar consulta
+            }
+
+          </button>
+
+        </section>
+
+        <div class="secure-note">
+          <mat-icon>lock</mat-icon>
+          Registro seguro de información médica
+        </div>
+
+      </aside>
+
+    </div>
   </form>
-</mat-dialog-content>
-
-<mat-dialog-actions align="end">
-  <button mat-button type="button" (click)="cancelar()">
-    Cancelar
-  </button>
-
-  <button
-    mat-flat-button
-    color="primary"
-    type="button"
-    (click)="guardar()">
-    Guardar
-  </button>
-</mat-dialog-actions>
+</div>

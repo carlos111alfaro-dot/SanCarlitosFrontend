@@ -2,6 +2,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -11,7 +12,10 @@ import {
   MatDialogRef,
   MAT_DIALOG_DATA
 } from '@angular/material/dialog';
+import { PropietariosService } from '../../../propietarios/service/propietarios';
 import { Mascota } from '../../models/mascota';
+import { Propietario } from '../../../propietarios/models/propietario';
+
 
 @Component({
   selector: 'app-mascota-form',
@@ -31,10 +35,12 @@ import { Mascota } from '../../models/mascota';
 export class MascotaForm implements OnInit {
 
   private fb = inject(FormBuilder);
-
   private dialogRef = inject(MatDialogRef<MascotaForm>);
+  private propietariosService = inject(PropietariosService);
 
   mascota = inject<Mascota | null>(MAT_DIALOG_DATA);
+
+  propietarios: Propietario[] = [];
 
   titulo = 'Registrar mascota';
 
@@ -48,6 +54,8 @@ export class MascotaForm implements OnInit {
   });
 
   ngOnInit(): void {
+    this.cargarPropietarios();
+
     if (this.mascota) {
       this.titulo = 'Editar mascota';
 
@@ -62,6 +70,18 @@ export class MascotaForm implements OnInit {
     }
   }
 
+  // Cargar propietarios para el selector
+  cargarPropietarios(): void {
+    this.propietariosService.listar().subscribe({
+      next: (respuesta) => {
+        this.propietarios = respuesta ?? [];
+      },
+      error: (error) => {
+        console.error('Error al cargar propietarios:', error);
+      }
+    });
+  }
+
   guardar(): void {
     if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
@@ -74,5 +94,4 @@ export class MascotaForm implements OnInit {
   cancelar(): void {
     this.dialogRef.close();
   }
-
 }

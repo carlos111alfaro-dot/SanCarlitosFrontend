@@ -1,9 +1,7 @@
-
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -14,7 +12,6 @@ import {
   MatPaginatorModule,
   PageEvent
 } from '@angular/material/paginator';
-import { MatSortModule } from '@angular/material/sort';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { MascotasService } from '../../service/mascotas';
@@ -35,7 +32,6 @@ import { ConfirmarDialog } from '../confirmar-dialog/confirmar-dialog';
     MatFormFieldModule,
     MatInputModule,
     MatPaginatorModule,
-    MatSortModule,
     MatSnackBarModule,
     MatTooltipModule
   ],
@@ -61,7 +57,8 @@ export class MascotasList implements OnInit {
 
   dataSource = new MatTableDataSource<Mascota>([]);
 
-  // CONFIGURACIÓN DE PAGINACIÓN
+  textoBusqueda = '';
+
   totalRegistros = 0;
   paginaActual = 0;
   tamanioPagina = 10;
@@ -70,41 +67,83 @@ export class MascotasList implements OnInit {
     this.listar();
   }
 
-  // LISTAR MASCOTAS PAGINADAS
-  listar(): void {
+  // LISTAR MASCOTAS CON PAGINACIÓN Y BÚSQUEDA GENERAL
+ 
+listar(): void {
+  const texto = this.textoBusqueda.trim();
 
-    const consulta: MascotaQuery = {
-      pageNumber: this.paginaActual + 1,
-      pageSize: this.tamanioPagina
-    };
+  const esNumero =
+    texto !== '' &&
+    /^\d+$/.test(texto) &&
+    Number(texto) > 0;
 
-    this.mascotaService.listarPaginado(consulta).subscribe({
-      next: (respuesta) => {
-        this.dataSource.data = respuesta.items;
-        this.totalRegistros = respuesta.totalCount;
-        this.paginaActual = respuesta.pageNumber - 1;
-        this.tamanioPagina = respuesta.pageSize;
-      },
-      error: () => {
-        this.mensaje('Error al cargar las mascotas');
+  const consulta: MascotaQuery = {
+    pageNumber: this.paginaActual + 1,
+    pageSize: this.tamanioPagina,
+
+    nombre: texto || undefined,
+    especie: texto || undefined,
+
+    // Se conserva el filtro actual por ID del propietario
+    propietarioId: esNumero
+      ? Number(texto)
+      : undefined
+  };
+
+  this.mascotaService.listarPaginado(consulta).subscribe({
+    next: (respuesta) => {
+      this.dataSource.data = respuesta.items;
+      this.totalRegistros = respuesta.totalCount;
+      this.paginaActual = respuesta.pageNumber - 1;
+      this.tamanioPagina = respuesta.pageSize;
+
+      // Si se escribe un nombre de propietario,
+      // filtrar los resultados recibidos por el backend.
+      const textoBusqueda = texto.toLocaleLowerCase();
+
+      if (textoBusqueda && !esNumero) {
+        const filtradas = respuesta.items.filter(mascota =>
+          (mascota.nombre ?? '')
+            .toLocaleLowerCase()
+            .includes(textoBusqueda) ||
+          (mascota.especie ?? '')
+            .toLocaleLowerCase()
+            .includes(textoBusqueda) ||
+          (mascota.propietario ?? '')
+            .toLocaleLowerCase()
+            .includes(textoBusqueda)
+        );
+
+        this.dataSource.data = filtradas;
       }
-    });
-  }
+    },
+    error: (error) => {
+      console.error('Error al listar mascotas:', error);
+      this.mensaje('Error al cargar las mascotas');
+    }
+  });
+}
 
-  // CAMBIAR DE PÁGINA O TAMAÑO
-  cambiarPagina(event: PageEvent): void {
-    this.paginaActual = event.pageIndex;
-    this.tamanioPagina = event.pageSize;
+
+  // BUSCAR POR NOMBRE, ESPECIE O ID DEL PROPIETARIO
+  buscar(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    this.textoBusqueda = input.value;
+    this.paginaActual = 0;
+
     this.listar();
   }
 
-  // BUSCAR EN LOS REGISTROS CARGADOS
-  buscar(event: Event): void {
-    const valor = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = valor.trim().toLowerCase();
+  // CAMBIAR PÁGINA
+  cambiarPagina(event: PageEvent): void {
+    this.paginaActual = event.pageIndex;
+    this.tamanioPagina = event.pageSize;
+
+    this.listar();
   }
 
-  // NUEVA MASCOTA
+  // REGISTRAR MASCOTA
   nuevo(): void {
     const dialogRef = this.dialog.open(MascotaForm, {
       width: '550px',
@@ -120,8 +159,16 @@ export class MascotasList implements OnInit {
             this.paginaActual = 0;
             this.listar();
           },
-          error: () => {
-            this.mensaje('Error al registrar la mascota');
+          error: (error) => {
+            console.error('Error al registrar mascota:', error);
+
+            const mensajeError =
+              error.error?.mensaje ||
+              error.error?.message ||
+              error.error?.title ||
+              'Error al registrar la mascota';
+
+            this.mensaje(mensajeError);
           }
         });
       }
@@ -146,8 +193,16 @@ export class MascotasList implements OnInit {
             this.mensaje('Mascota actualizada correctamente');
             this.listar();
           },
-          error: () => {
-            this.mensaje('Error al actualizar la mascota');
+          error: (error) => {
+            console.error('Error al actualizar mascota:', error);
+
+            const mensajeError =
+              error.error?.mensaje ||
+              error.error?.message ||
+              error.error?.title ||
+              'Error al actualizar la mascota';
+
+            this.mensaje(mensajeError);
           }
         });
       }
@@ -156,43 +211,43 @@ export class MascotasList implements OnInit {
 
   // ELIMINAR MASCOTA
   eliminar(mascota: Mascota): void {
+    const dialogRef = this.dialog.open(ConfirmarDialog, {
+      width: '400px',
+      disableClose: true
+    });
 
-  const dialogRef = this.dialog.open(ConfirmarDialog, {
-    width: '400px',
-    disableClose: true
-  });
+    dialogRef.afterClosed().subscribe(confirmado => {
+      if (confirmado) {
+        this.mascotaService.eliminar(mascota.id).subscribe({
+          next: () => {
+            this.mensaje('Mascota eliminada correctamente');
 
-  dialogRef.afterClosed().subscribe(confirmado => {
+            if (
+              this.dataSource.data.length === 1 &&
+              this.paginaActual > 0
+            ) {
+              this.paginaActual--;
+            }
 
-    if (confirmado) {
+            this.listar();
+          },
+          error: (error) => {
+            console.error('Error al eliminar mascota:', error);
 
-      this.mascotaService.eliminar(mascota.id).subscribe({
+            const mensajeError =
+              error.error?.mensaje ||
+              error.error?.message ||
+              error.error?.title ||
+              'No se pudo eliminar la mascota';
 
-        next: () => {
-          this.mensaje('Mascota eliminada correctamente');
-          this.listar();
-        },
+            this.mensaje(mensajeError);
+          }
+        });
+      }
+    });
+  }
 
-        error: (error) => {
-          console.error('Error al eliminar mascota:', error);
-
-          const mensajeError =
-            error.error?.mensaje ||
-            error.error?.message ||
-            error.error?.title ||
-            'No se pudo eliminar la mascota';
-
-          this.mensaje(mensajeError);
-        }
-
-      });
-
-    }
-
-  });
-
-}
-  // MENSAJES
+  // MOSTRAR MENSAJES
   private mensaje(texto: string): void {
     this.snackBar.open(texto, 'Cerrar', {
       duration: 3000,

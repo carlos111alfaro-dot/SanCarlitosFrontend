@@ -2,6 +2,7 @@
 export interface UsuarioQuery {
   pageNumber: number;
   pageSize: number;
+  busqueda?: string;
   nombreUsuario?: string;
   correo?: string;
   rol?: string;
@@ -9,4 +10,3 @@ export interface UsuarioQuery {
   ordenarPor?: string;
   descendente?: boolean;
 }
-

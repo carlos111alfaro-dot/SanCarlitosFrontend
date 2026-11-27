@@ -2,12 +2,10 @@
 <h2 mat-dialog-title>{{ titulo }}</h2>
 
 <mat-dialog-content>
-
   <form [formGroup]="formulario">
 
+    <hr>
 
-    
-  <hr>
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Nombre</mat-label>
       <input matInput formControlName="nombre">
@@ -58,7 +56,10 @@
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Fecha de nacimiento</mat-label>
-      <input matInput type="date" formControlName="fechaNacimiento">
+      <input
+        matInput
+        type="date"
+        formControlName="fechaNacimiento">
 
       @if (formulario.get('fechaNacimiento')?.hasError('required') &&
            formulario.get('fechaNacimiento')?.touched) {
@@ -66,9 +67,17 @@
       }
     </mat-form-field>
 
+    <!-- SELECTOR DE PROPIETARIO -->
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>ID del propietario</mat-label>
-      <input matInput type="number" formControlName="propietarioId">
+      <mat-label>Propietario</mat-label>
+
+      <mat-select formControlName="propietarioId">
+        @for (propietario of propietarios; track propietario.id) {
+          <mat-option [value]="propietario.id">
+            {{ propietario.nombre }} {{ propietario.apellido }}
+          </mat-option>
+        }
+      </mat-select>
 
       @if (formulario.get('propietarioId')?.hasError('required') &&
            formulario.get('propietarioId')?.touched) {

@@ -1,31 +1,15 @@
-.contenedor {
+.container {
   padding: 24px;
 }
 
-.encabezado {
+.toolbar {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  gap: 16px;
+  gap: 12px;
+  margin: 24px 0;
 }
 
-.encabezado h1 {
-  margin: 0;
-}
-
-.encabezado p {
-  color: #666;
-  margin-bottom: 0;
-}
-
-.buscador {
-  width: 100%;
-  max-width: 400px;
-}
-
-.tabla-contenedor {
-  width: 100%;
+.table-container {
   overflow-x: auto;
 }
 
@@ -33,18 +17,52 @@ table {
   width: 100%;
 }
 
-.sin-datos {
-  padding: 24px;
-  text-align: center;
+.loading,
+.empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  padding: 35px;
+  gap: 12px;
 }
 
-@media (max-width: 600px) {
-  .contenedor {
+.empty-state mat-icon {
+  font-size: 45px;
+  width: 45px;
+  height: 45px;
+}
+
+@media (max-width: 650px) {
+  .container {
     padding: 12px;
   }
 
-  .encabezado {
-    align-items: flex-start;
+  .toolbar {
     flex-direction: column;
   }
+
+
+.buscador-container {
+  display: flex;
+  align-items: center;
+  margin-top: 16px;
+  margin-bottom: 8px;
+}
+
+.buscador {
+  width: 100%;
+  max-width: 450px;
+}
+
+.buscador mat-icon {
+  color: #757575;
+}
+
+@media (max-width: 600px) {
+  .buscador {
+    max-width: 100%;
+  }
+}
+
 }

@@ -1,166 +1,316 @@
 
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  inject,
+  ChangeDetectorRef
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+
+import {
+  MatTableModule,
+  MatTableDataSource
+} from '@angular/material/table';
+
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatCardModule } from '@angular/material/card';
+
+import {
+  MatDialog,
+  MatDialogModule
+} from '@angular/material/dialog';
+
+import {
+  MatSnackBar,
+  MatSnackBarModule
+} from '@angular/material/snack-bar';
+
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatPaginatorModule } from '@angular/material/paginator';
-import { MatSortModule } from '@angular/material/sort';
+
+import {
+  MatPaginator,
+  MatPaginatorModule,
+  PageEvent
+} from '@angular/material/paginator';
+
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { Consulta } from '../../models/consulta';
-import { ConsultaCreate } from '../../models/consulta-create';
 import { ConsultasService } from '../../service/consultas';
-import { ConsultaForm } from '../consulta-form/consulta-form';
-import { ConfirmarDialog } from '../confirmar-dialog/confirmar-dialog';
+import { Consulta } from '../../models/consulta';
+import { TratamientosDialog } from '../tratamientos-dialog/tratamientos-dialog';
+import { ConfirmarConsultaDialog } from '../confirmar-dialog/confirmar-dialog';
 
 @Component({
-  selector: 'app-consultas-list',
+  selector: 'app-consulta-lista',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
+    RouterModule,
     MatTableModule,
     MatButtonModule,
     MatIconModule,
+    MatCardModule,
+    MatDialogModule,
+    MatSnackBarModule,
+    MatProgressSpinnerModule,
     MatFormFieldModule,
     MatInputModule,
     MatPaginatorModule,
-    MatSortModule,
-    MatSnackBarModule,
-    MatTooltipModule,
-    MatDialogModule
+    MatTooltipModule
   ],
   templateUrl: './consultas-list.html',
   styleUrl: './consultas-list.css'
 })
-export class ConsultasList implements OnInit {
+export class ConsultaListaComponent
+  implements OnInit, AfterViewInit {
 
   private consultaService = inject(ConsultasService);
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
+  private cdr = inject(ChangeDetectorRef);
+
+  @ViewChild(MatPaginator)
+  paginator!: MatPaginator;
+
+  consultas: Consulta[] = [];
+
+  dataSource = new MatTableDataSource<Consulta>([]);
+
+  cargando = false;
+  textoBusqueda = '';
+
+  totalRegistros = 0;
+  paginaActual = 0;
+  tamanioPagina = 10;
 
   columnas: string[] = [
     'id',
-    'mascotaNombre',
-    'veterinarioNombre',
-    'fechaConsulta',
+    'mascota',
+    'veterinario',
+    'fecha',
     'motivo',
     'diagnostico',
     'costo',
     'acciones'
   ];
 
-  dataSource = new MatTableDataSource<Consulta>([]);
-
   ngOnInit(): void {
-    this.listar();
+    this.configurarBusqueda();
+    this.obtenerConsultas();
   }
 
-  // LISTAR CONSULTAS
-  listar(): void {
-    this.consultaService.listar().subscribe({
-      next: (respuesta) => {
-        this.dataSource.data = respuesta;
+  ngAfterViewInit(): void {
+    this.conectarPaginador();
+  }
+
+  private conectarPaginador(): void {
+    if (!this.paginator) {
+      return;
+    }
+
+    this.dataSource.paginator = this.paginator;
+    this.actualizarTotal();
+  }
+
+  private actualizarTotal(): void {
+    this.totalRegistros = this.dataSource.filteredData.length;
+  }
+
+  private configurarBusqueda(): void {
+    this.dataSource.filterPredicate = (
+      consulta: Consulta,
+      filtro: string
+    ): boolean => {
+      const texto = [
+        consulta.id,
+        consulta.mascotaNombre,
+        consulta.veterinarioNombre,
+        consulta.fechaConsulta,
+        consulta.motivo,
+        consulta.diagnostico,
+        consulta.costo
+      ]
+        .map(valor => String(valor ?? ''))
+        .join(' ')
+        .toLowerCase();
+
+      return texto.includes(filtro);
+    };
+  }
+
+  obtenerConsultas(): void {
+    this.cargando = true;
+
+    this.consultaService.obtenerTodas().subscribe({
+      next: (respuesta: any) => {
+        let lista: Consulta[] = [];
+
+        if (Array.isArray(respuesta)) {
+          lista = respuesta;
+        } else if (Array.isArray(respuesta?.$values)) {
+          lista = respuesta.$values;
+        } else if (Array.isArray(respuesta?.data)) {
+          lista = respuesta.data;
+        } else if (Array.isArray(respuesta?.datos)) {
+          lista = respuesta.datos;
+        }
+
+        this.consultas = lista;
+        this.dataSource.data = [...lista];
+
+        this.dataSource.filter = this.textoBusqueda
+          .trim()
+          .toLowerCase();
+
+        this.cargando = false;
+        this.cdr.detectChanges();
+
+        this.conectarPaginador();
+
+        if (this.paginator) {
+          this.paginator.firstPage();
+        }
+
+        this.actualizarTotal();
+
+        if (lista.length === 0) {
+          this.snackBar.open(
+            'No hay consultas registradas.',
+            'Cerrar',
+            { duration: 3000 }
+          );
+        } else {
+          this.snackBar.open(
+            `Se cargaron ${lista.length} consultas correctamente.`,
+            'Cerrar',
+            { duration: 2500 }
+          );
+        }
       },
-      error: () => {
-        this.mensaje('Error al cargar las consultas');
+
+      error: (error) => {
+        console.error('Error al cargar las consultas:', error);
+
+        this.cargando = false;
+        this.cdr.detectChanges();
+
+        this.snackBar.open(
+          'Error al cargar las consultas. Verifica la API.',
+          'Cerrar',
+          { duration: 4000 }
+        );
       }
     });
   }
 
-  // BUSCAR CONSULTAS
-  buscar(event: Event): void {
-    const valor = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = valor.trim().toLowerCase();
+  buscar(): void {
+    this.dataSource.filter = this.textoBusqueda
+      .trim()
+      .toLowerCase();
+
+    this.actualizarTotal();
+
+    if (this.paginator) {
+      this.paginator.firstPage();
+    }
+
+    this.cdr.detectChanges();
   }
 
-  // REGISTRAR CONSULTA
-  nuevo(): void {
-    const dialogRef = this.dialog.open(ConsultaForm, {
-      width: '600px',
-      disableClose: true,
-      data: null
+  cambiarPagina(event: PageEvent): void {
+    this.paginaActual = event.pageIndex;
+    this.tamanioPagina = event.pageSize;
+  }
+
+  verTratamientos(consulta: Consulta): void {
+    console.log('Consulta seleccionada:', consulta);
+
+    this.dialog.open(TratamientosDialog, {
+      width: '750px',
+      maxWidth: '95vw',
+      data: {
+        consultaId: consulta.id,
+        motivo: consulta.motivo,
+        mascotaNombre: consulta.mascotaNombre,
+        diagnostico: consulta.diagnostico
+      }
     });
+  }
 
-    dialogRef.afterClosed().subscribe(resultado => {
-      if (resultado) {
-        const consulta: ConsultaCreate = resultado;
+  eliminarConsulta(consulta: Consulta): void {
+    const dialogRef = this.dialog.open(
+      ConfirmarConsultaDialog,
+      {
+        width: '400px',
+        maxWidth: '95vw',
+        disableClose: true
+      }
+    );
 
-        this.consultaService.registrar(consulta).subscribe({
-          next: () => {
-            this.mensaje('Consulta registrada correctamente');
-            this.listar();
-          },
-          error: (error) => {
-            this.mensaje(
-              error.error?.mensaje ?? 'Error al registrar la consulta'
+    dialogRef.afterClosed().subscribe((confirmado: boolean) => {
+      if (confirmado !== true) {
+        return;
+      }
+
+      this.consultaService.eliminar(consulta.id).subscribe({
+        next: () => {
+          this.consultas = this.consultas.filter(
+            c => c.id !== consulta.id
+          );
+
+          this.dataSource.data = [...this.consultas];
+
+          this.dataSource.filter = this.textoBusqueda
+            .trim()
+            .toLowerCase();
+
+          this.actualizarTotal();
+
+          this.cdr.detectChanges();
+
+          if (this.paginator) {
+            const ultimaPaginaValida = Math.max(
+              0,
+              Math.ceil(
+                this.totalRegistros / this.paginator.pageSize
+              ) - 1
             );
+
+            if (this.paginator.pageIndex > ultimaPaginaValida) {
+              this.paginator.pageIndex = ultimaPaginaValida;
+            }
+
+            this.paginaActual = this.paginator.pageIndex;
+            this.tamanioPagina = this.paginator.pageSize;
           }
-        });
-      }
-    });
-  }
 
-  // EDITAR CONSULTA
-  editar(consulta: Consulta): void {
-    const dialogRef = this.dialog.open(ConsultaForm, {
-      width: '600px',
-      disableClose: true,
-      data: consulta
-    });
+          this.snackBar.open(
+            'Consulta eliminada correctamente.',
+            'Cerrar',
+            { duration: 3000 }
+          );
+        },
 
-    dialogRef.afterClosed().subscribe(resultado => {
-      if (resultado) {
-        const datos: ConsultaCreate = resultado;
+        error: (error) => {
+          console.error('Error al eliminar la consulta:', error);
 
-        this.consultaService.actualizar(consulta.id, datos).subscribe({
-          next: () => {
-            this.mensaje('Consulta actualizada correctamente');
-            this.listar();
-          },
-          error: (error) => {
-            this.mensaje(
-              error.error?.mensaje ?? 'Error al actualizar la consulta'
-            );
-          }
-        });
-      }
-    });
-  }
-
-  // ELIMINAR CONSULTA
-  eliminar(consulta: Consulta): void {
-    const dialogRef = this.dialog.open(ConfirmarDialog, {
-      width: '400px',
-      disableClose: true
-    });
-
-    dialogRef.afterClosed().subscribe(confirmado => {
-      if (confirmado) {
-        this.consultaService.eliminar(consulta.id).subscribe({
-          next: () => {
-            this.mensaje('Consulta eliminada correctamente');
-            this.listar();
-          },
-          error: (error) => {
-            this.mensaje(
-              error.error?.mensaje ?? 'Error al eliminar la consulta'
-            );
-          }
-        });
-      }
-    });
-  }
-
-  private mensaje(texto: string): void {
-    this.snackBar.open(texto, 'Cerrar', {
-      duration: 3000,
-      horizontalPosition: 'end',
-      verticalPosition: 'top'
+          this.snackBar.open(
+            error?.error?.mensaje ||
+              'No se pudo eliminar la consulta.',
+            'Cerrar',
+            { duration: 4000 }
+          );
+        }
+      });
     });
   }
 }

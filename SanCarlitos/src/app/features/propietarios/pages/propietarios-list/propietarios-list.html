@@ -1,88 +1,121 @@
-
 <div class="contenedor">
 
+  <!-- ENCABEZADO -->
   <div class="encabezado">
-
     <div>
       <h1>Gestión de propietarios</h1>
       <p>Administración de propietarios registrados</p>
     </div>
 
-    <button mat-flat-button color="primary" (click)="nuevo()">
+    <button
+      mat-flat-button
+      color="primary"
+      (click)="nuevo()">
       <mat-icon>add</mat-icon>
       Nuevo propietario
     </button>
-
   </div>
 
+  <!-- BUSCADOR GENERAL -->
   <mat-form-field appearance="outline" class="buscador">
     <mat-label>Buscar propietario</mat-label>
+
     <input
       matInput
-      placeholder="Nombre, apellido, celular o correo"
-      (keyup)="buscar($event)">
+      placeholder="Nombre, apellido o celular"
+      [value]="textoBusqueda"
+      (input)="buscar($event)">
+
     <mat-icon matSuffix>search</mat-icon>
   </mat-form-field>
 
+  <!-- TABLA -->
   <div class="tabla-contenedor">
 
-  <table
-  mat-table
-  [dataSource]="dataSource"
-  matSort
-  (matSortChange)="cambiarOrden($event)">
+    <table
+      mat-table
+      [dataSource]="dataSource"
+      matSort
+      (matSortChange)="cambiarOrden($event)">
 
+      <!-- ID -->
       <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          ID
+        </th>
+
         <td mat-cell *matCellDef="let propietario">
           {{ propietario.id }}
         </td>
       </ng-container>
 
+      <!-- NOMBRE -->
       <ng-container matColumnDef="nombre">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Nombre
+        </th>
+
         <td mat-cell *matCellDef="let propietario">
           {{ propietario.nombre }}
         </td>
       </ng-container>
 
+      <!-- APELLIDO -->
       <ng-container matColumnDef="apellido">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>Apellido</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Apellido
+        </th>
+
         <td mat-cell *matCellDef="let propietario">
           {{ propietario.apellido }}
         </td>
       </ng-container>
 
+      <!-- CELULAR -->
       <ng-container matColumnDef="celular">
-        <th mat-header-cell *matHeaderCellDef>Celular</th>
+        <th mat-header-cell *matHeaderCellDef>
+          Celular
+        </th>
+
         <td mat-cell *matCellDef="let propietario">
           {{ propietario.celular || 'Sin celular' }}
         </td>
       </ng-container>
 
+      <!-- DIRECCIÓN -->
       <ng-container matColumnDef="direccion">
-        <th mat-header-cell *matHeaderCellDef>Dirección</th>
+        <th mat-header-cell *matHeaderCellDef>
+          Dirección
+        </th>
+
         <td mat-cell *matCellDef="let propietario">
           {{ propietario.direccion || 'Sin dirección' }}
         </td>
       </ng-container>
 
+      <!-- CORREO -->
       <ng-container matColumnDef="correo">
-        <th mat-header-cell *matHeaderCellDef>Correo electrónico</th>
+        <th mat-header-cell *matHeaderCellDef>
+          Correo electrónico
+        </th>
+
         <td mat-cell *matCellDef="let propietario">
           {{ propietario.correo || 'Sin correo' }}
         </td>
       </ng-container>
 
+      <!-- ACCIONES -->
       <ng-container matColumnDef="acciones">
-        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <th mat-header-cell *matHeaderCellDef>
+          Acciones
+        </th>
 
         <td mat-cell *matCellDef="let propietario">
 
           <button
             mat-icon-button
             color="primary"
-            matTooltip="Editar"
+            matTooltip="Editar propietario"
             (click)="editar(propietario)">
             <mat-icon>edit</mat-icon>
           </button>
@@ -90,7 +123,7 @@
           <button
             mat-icon-button
             color="warn"
-            matTooltip="Eliminar"
+            matTooltip="Eliminar propietario"
             (click)="eliminar(propietario)">
             <mat-icon>delete</mat-icon>
           </button>
@@ -98,28 +131,37 @@
         </td>
       </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <!-- ENCABEZADOS Y FILAS -->
+      <tr
+        mat-header-row
+        *matHeaderRowDef="columnas">
+      </tr>
 
-      <tr mat-row *matRowDef="let row; columns: columnas"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: columnas">
+      </tr>
 
+      <!-- SIN RESULTADOS -->
       <tr *matNoDataRow>
-        <td colspan="7" class="sin-datos">
+        <td
+          colspan="7"
+          class="sin-datos">
           No se encontraron propietarios.
         </td>
       </tr>
 
     </table>
 
-    
-<mat-paginator
-  [length]="totalRegistros"
-  [pageIndex]="paginaActual"
-  [pageSize]="tamanioPagina"
-  [pageSizeOptions]="[5, 10, 20]"
-  (page)="cambiarPagina($event)"
-  showFirstLastButtons>
-</mat-paginator>
-
+    <!-- PAGINACIÓN -->
+    <mat-paginator
+      [length]="totalRegistros"
+      [pageIndex]="paginaActual"
+      [pageSize]="tamanioPagina"
+      [pageSizeOptions]="[5, 10, 20]"
+      (page)="cambiarPagina($event)"
+      showFirstLastButtons>
+    </mat-paginator>
 
   </div>
 

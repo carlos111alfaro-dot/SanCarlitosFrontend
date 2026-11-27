@@ -1,4 +1,3 @@
-
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 
@@ -24,17 +23,17 @@ import { ConfirmarDialog } from '../confirmar-dialog/confirmar-dialog';
   selector: 'app-propietarios',
   standalone: true,
   imports: [
-  CommonModule,
-  MatDialogModule,
-  MatTableModule,
-  MatButtonModule,
-  MatIconModule,
-  MatFormFieldModule,
-  MatInputModule,
-  MatPaginatorModule,
-  MatSortModule,
-  MatSnackBarModule,
-  MatTooltipModule
+    CommonModule,
+    MatDialogModule,
+    MatTableModule,
+    MatButtonModule,
+    MatIconModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatPaginatorModule,
+    MatSortModule,
+    MatSnackBarModule,
+    MatTooltipModule
   ],
   templateUrl: './propietarios-list.html',
   styleUrl: './propietarios-list.css'
@@ -45,7 +44,6 @@ export class Propietarios implements OnInit {
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
 
-  // COLUMNAS DE LA TABLA
   columnas: string[] = [
     'id',
     'nombre',
@@ -56,15 +54,12 @@ export class Propietarios implements OnInit {
     'acciones'
   ];
 
-  // FUENTE DE DATOS
   dataSource = new MatTableDataSource<Propietario>([]);
 
-  // CONFIGURACIÓN DE PAGINACIÓN
   totalRegistros = 0;
   paginaActual = 0;
   tamanioPagina = 10;
 
-  // BÚSQUEDA Y ORDENAMIENTO
   textoBusqueda = '';
   ordenarPor = 'Id';
   descendente = false;
@@ -73,86 +68,73 @@ export class Propietarios implements OnInit {
     this.listar();
   }
 
-  // LISTAR PROPIETARIOS PAGINADOS
+  // LISTAR PROPIETARIOS CON PAGINACIÓN Y BÚSQUEDA GENERAL
   listar(): void {
+    const texto = this.textoBusqueda.trim();
 
     const consulta: PropietarioQuery = {
       pageNumber: this.paginaActual + 1,
       pageSize: this.tamanioPagina,
-      nombre: this.textoBusqueda || undefined,
-      apellido: this.textoBusqueda || undefined,
-      celular: this.textoBusqueda || undefined,
+
+      // Enviar el mismo texto para activar la búsqueda general.
+      nombre: texto || undefined,
+      apellido: texto || undefined,
+      celular: texto || undefined,
+
       ordenarPor: this.ordenarPor,
       descendente: this.descendente
     };
 
     this.propietariosService.listarPaginado(consulta).subscribe({
-
       next: (respuesta) => {
-
         this.dataSource.data = respuesta.items;
-
         this.totalRegistros = respuesta.totalCount;
-
         this.paginaActual = respuesta.pageNumber - 1;
-
         this.tamanioPagina = respuesta.pageSize;
-
       },
-
       error: (error) => {
         console.error('Error al cargar propietarios:', error);
         this.mensaje('Error al cargar los propietarios');
       }
-
     });
-
   }
 
-  // BUSCAR PROPIETARIOS
+  // BUSCAR POR NOMBRE, APELLIDO O CELULAR
   buscar(event: Event): void {
+    const input = event.target as HTMLInputElement;
 
-    const valor = (event.target as HTMLInputElement).value;
-
-    this.textoBusqueda = valor.trim();
-
+    this.textoBusqueda = input.value;
     this.paginaActual = 0;
 
     this.listar();
-
   }
 
-  // CAMBIAR DE PÁGINA O TAMAÑO
+  // CAMBIAR PÁGINA
   cambiarPagina(event: PageEvent): void {
-
     this.paginaActual = event.pageIndex;
-
     this.tamanioPagina = event.pageSize;
 
     this.listar();
-
   }
 
   // ORDENAR COLUMNAS
- cambiarOrden(event: Sort): void {
+  cambiarOrden(event: Sort): void {
+    if (!event.direction) {
+      this.ordenarPor = 'Id';
+      this.descendente = false;
+    } else {
+      this.ordenarPor =
+        event.active.charAt(0).toUpperCase() + event.active.slice(1);
 
-  if (!event.direction) {
-    this.ordenarPor = 'Id';
-    this.descendente = false;
-  } else {
-    this.ordenarPor = event.active.charAt(0).toUpperCase()
-      + event.active.slice(1);
+      this.descendente = event.direction === 'desc';
+    }
 
-    this.descendente = event.direction === 'desc';
+    this.paginaActual = 0;
+    this.listar();
   }
-
-  this.paginaActual = 0;
-  this.listar();
-}
 
   // NUEVO PROPIETARIO
   nuevo(): void {
-
     const dialogRef = this.dialog.open(PropietarioForm, {
       width: '550px',
       disableClose: true,
@@ -160,39 +142,26 @@ export class Propietarios implements OnInit {
     });
 
     dialogRef.afterClosed().subscribe(resultado => {
-
       if (resultado) {
-
         const nuevo: PropietarioCreate = resultado;
 
         this.propietariosService.registrar(nuevo).subscribe({
-
           next: () => {
-
             this.mensaje('Propietario registrado correctamente');
-
             this.paginaActual = 0;
-
             this.listar();
-
           },
-
           error: (error) => {
             console.error('Error al registrar propietario:', error);
             this.mensaje('Error al registrar el propietario');
           }
-
         });
-
       }
-
     });
-
   }
 
   // EDITAR PROPIETARIO
   editar(propietario: Propietario): void {
-
     const dialogRef = this.dialog.open(PropietarioForm, {
       width: '550px',
       disableClose: true,
@@ -200,81 +169,70 @@ export class Propietarios implements OnInit {
     });
 
     dialogRef.afterClosed().subscribe(resultado => {
-
       if (resultado) {
-
         const actualizado: PropietarioCreate = resultado;
 
         this.propietariosService.actualizar(
           propietario.id,
           actualizado
         ).subscribe({
-
           next: () => {
-
             this.mensaje('Propietario actualizado correctamente');
-
             this.listar();
-
           },
-
           error: (error) => {
             console.error('Error al actualizar propietario:', error);
             this.mensaje('Error al actualizar el propietario');
           }
-
         });
-
       }
-
     });
-
   }
 
   // ELIMINAR PROPIETARIO
   eliminar(propietario: Propietario): void {
-
     const dialogRef = this.dialog.open(ConfirmarDialog, {
       width: '400px',
       disableClose: true
     });
 
     dialogRef.afterClosed().subscribe(confirmado => {
-
       if (confirmado) {
-
         this.propietariosService.eliminar(propietario.id).subscribe({
-
           next: () => {
-
             this.mensaje('Propietario eliminado correctamente');
 
+            if (
+              this.dataSource.data.length === 1 &&
+              this.paginaActual > 0
+            ) {
+              this.paginaActual--;
+            }
+
             this.listar();
-
           },
-
           error: (error) => {
             console.error('Error al eliminar propietario:', error);
-            this.mensaje('Error al eliminar el propietario');
+
+            const mensajeError =
+              error.error?.mensaje ||
+              error.error?.message ||
+              error.error?.title ||
+              'Error al eliminar el propietario';
+
+            this.mensaje(mensajeError);
           }
-
         });
-
       }
-
     });
-
   }
 
-  // MENSAJES
+  // MOSTRAR MENSAJES
   private mensaje(texto: string): void {
-
     this.snackBar.open(texto, 'Cerrar', {
       duration: 3000,
       horizontalPosition: 'end',
       verticalPosition: 'top'
     });
-
   }
-
 }

@@ -10,7 +10,6 @@ import { UsuarioQuery } from '../models/usuario-query';
 import { UsuarioCreate } from '../models/usuario-create';
 import { UsuarioUpdate } from '../models/usuario-updape';
 
-
 @Injectable({
   providedIn: 'root'
 })
@@ -24,7 +23,7 @@ export class UsuariosService {
     return this.http.get<Usuario[]>(this.apiUrl);
   }
 
-  // LISTAR USUARIOS PAGINADOS
+  // LISTAR USUARIOS PAGINADOS Y BUSCAR
   listarPaginado(
     consulta: UsuarioQuery
   ): Observable<PagedResult<Usuario>> {
@@ -33,12 +32,20 @@ export class UsuariosService {
       .set('pageNumber', consulta.pageNumber)
       .set('pageSize', consulta.pageSize);
 
-    if (consulta.nombreUsuario) {
-      params = params.set('nombreUsuario', consulta.nombreUsuario);
+    // Búsqueda general por nombre de usuario o correo
+    if (consulta.busqueda?.trim()) {
+      params = params.set('busqueda', consulta.busqueda.trim());
     }
 
-    if (consulta.correo) {
-      params = params.set('correo', consulta.correo);
+    if (consulta.nombreUsuario?.trim()) {
+      params = params.set(
+        'nombreUsuario',
+        consulta.nombreUsuario.trim()
+      );
+    }
+
+    if (consulta.correo?.trim()) {
+      params = params.set('correo', consulta.correo.trim());
     }
 
     if (consulta.rol) {
@@ -99,7 +106,6 @@ export class UsuariosService {
       datos
     );
   }
-
 }
 
 // DTO CAMBIAR CONTRASEÑA

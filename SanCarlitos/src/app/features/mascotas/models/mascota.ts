@@ -6,4 +6,5 @@ export interface Mascota {
   sexo: string;
   fechaNacimiento: string;
   propietarioId: number;
+  propietario?: string;
 }

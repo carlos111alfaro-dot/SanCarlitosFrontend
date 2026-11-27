@@ -1,10 +1,10 @@
 
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
+
 import { environment } from '../../../../environments/environment';
-import { Consulta } from '../models/consulta';
-import { ConsultaCreate } from '../models/consulta-create';
+import { Consulta, CrearConsulta } from '../models/consulta';
 
 @Injectable({
   providedIn: 'root'
@@ -14,53 +14,27 @@ export class ConsultasService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/consultas`;
 
-  // LISTAR CONSULTAS
-  listar(): Observable<Consulta[]> {
-    return this.http.get<Consulta[]>(this.apiUrl);
+  obtenerTodas(): Observable<Consulta[]> {
+    return this.http.get<Consulta[]>(this.apiUrl).pipe(
+      tap(respuesta => {
+        console.log('Respuesta de GET /api/consultas:', respuesta);
+        console.log('¿Es una lista?', Array.isArray(respuesta));
+      })
+    );
   }
 
-  // OBTENER CONSULTA POR ID
   obtenerPorId(id: number): Observable<Consulta> {
     return this.http.get<Consulta>(`${this.apiUrl}/${id}`);
   }
 
-  // REGISTRAR CONSULTA
-  registrar(consulta: ConsultaCreate): Observable<{ mensaje: string }> {
-    return this.http.post<{ mensaje: string }>(
-      this.apiUrl,
-      consulta
+  crearCompleta(dto: CrearConsulta): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}/completa`,
+      dto
     );
   }
 
-  // ACTUALIZAR CONSULTA
-  actualizar(
-    id: number,
-    consulta: ConsultaCreate
-  ): Observable<{ mensaje: string }> {
-    return this.http.put<{ mensaje: string }>(
-      `${this.apiUrl}/${id}`,
-      consulta
-    );
-  }
-
-  // ELIMINAR CONSULTA
-  eliminar(id: number): Observable<{ mensaje: string }> {
-    return this.http.delete<{ mensaje: string }>(
-      `${this.apiUrl}/${id}`
-    );
-  }
-
-  // LISTAR CONSULTAS POR MASCOTA
-  listarPorMascota(mascotaId: number): Observable<Consulta[]> {
-    return this.http.get<Consulta[]>(
-      `${this.apiUrl}/mascota/${mascotaId}`
-    );
-  }
-
-  // LISTAR CONSULTAS POR VETERINARIO
-  listarPorVeterinario(veterinarioId: number): Observable<Consulta[]> {
-    return this.http.get<Consulta[]>(
-      `${this.apiUrl}/veterinario/${veterinarioId}`
-    );
+  eliminar(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

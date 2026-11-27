@@ -12,72 +12,120 @@
     </button>
   </div>
 
+  <!-- Búsqueda de usuarios -->
   <mat-form-field appearance="outline" class="busqueda">
     <mat-label>Buscar usuario</mat-label>
+
     <input
       matInput
-      (keyup)="buscar($event)"
-      placeholder="Nombre, correo o rol">
+      [value]="textoBusqueda"
+      (input)="buscar($event)"
+      placeholder="Nombre de usuario o correo">
 
     <mat-icon matSuffix>search</mat-icon>
   </mat-form-field>
 
+  <!-- Tabla de usuarios -->
   <div class="tabla-contenedor">
-    <table mat-table [dataSource]="dataSource" matSort>
+    <table
+      mat-table
+      [dataSource]="dataSource"
+      matSort
+      [matSortActive]="ordenarPor === 'Id' ? 'id' : ordenarPor"
+      [matSortDirection]="descendente ? 'desc' : 'asc'"
+      (matSortChange)="cambiarOrden($event)">
 
+      <!-- ID -->
       <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header="id">
+          ID
+        </th>
+
         <td mat-cell *matCellDef="let usuario">
           {{ usuario.id }}
         </td>
       </ng-container>
 
+      <!-- Nombre de usuario -->
       <ng-container matColumnDef="nombreUsuario">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header="nombreUsuario">
           Nombre de usuario
         </th>
+
         <td mat-cell *matCellDef="let usuario">
           {{ usuario.nombreUsuario }}
         </td>
       </ng-container>
 
+      <!-- Correo electrónico -->
       <ng-container matColumnDef="correo">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header="correo">
           Correo electrónico
         </th>
+
         <td mat-cell *matCellDef="let usuario">
           {{ usuario.correo }}
         </td>
       </ng-container>
 
+      <!-- Rol -->
       <ng-container matColumnDef="rol">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>Rol</th>
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header="rol">
+          Rol
+        </th>
+
         <td mat-cell *matCellDef="let usuario">
           {{ usuario.rol }}
         </td>
       </ng-container>
 
+      <!-- Estado -->
       <ng-container matColumnDef="activo">
-        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header="activo">
+          Estado
+        </th>
+
         <td mat-cell *matCellDef="let usuario">
-          <span [class.activo]="usuario.activo"
-                [class.inactivo]="!usuario.activo">
+          <span
+            [class.activo]="usuario.activo"
+            [class.inactivo]="!usuario.activo">
             {{ usuario.activo ? 'Activo' : 'Inactivo' }}
           </span>
         </td>
       </ng-container>
 
+      <!-- Fecha de registro -->
       <ng-container matColumnDef="fechaRegistro">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+        <th mat-header-cell *matHeaderCellDef>
           Fecha de registro
         </th>
+
         <td mat-cell *matCellDef="let usuario">
           {{ usuario.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}
         </td>
       </ng-container>
 
+      <!-- Acciones -->
       <ng-container matColumnDef="acciones">
-        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <th mat-header-cell *matHeaderCellDef>
+          Acciones
+        </th>
+
         <td mat-cell *matCellDef="let usuario">
           <button
             mat-icon-button
@@ -97,25 +145,36 @@
         </td>
       </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
-      <tr mat-row *matRowDef="let row; columns: columnas"></tr>
+      <!-- Encabezado de la tabla -->
+      <tr
+        mat-header-row
+        *matHeaderRowDef="columnas">
+      </tr>
 
+      <!-- Filas de datos -->
+      <tr
+        mat-row
+        *matRowDef="let row; columns: columnas">
+      </tr>
+
+      <!-- Mensaje cuando no hay resultados -->
       <tr class="mat-row" *matNoDataRow>
-        <td class="mat-cell sin-datos" [attr.colspan]="columnas.length">
+        <td
+          class="mat-cell sin-datos"
+          [attr.colspan]="columnas.length">
           No se encontraron usuarios.
         </td>
       </tr>
-
     </table>
   </div>
 
- <mat-paginator
-  [length]="totalRegistros"
-  [pageIndex]="paginaActual"
-  [pageSize]="tamanioPagina"
-  [pageSizeOptions]="[5, 10, 20]"
-  (page)="cambiarPagina($event)"
-  showFirstLastButtons>
-</mat-paginator>
-
+  <!-- Paginación -->
+  <mat-paginator
+    [length]="totalRegistros"
+    [pageIndex]="paginaActual"
+    [pageSize]="tamanioPagina"
+    [pageSizeOptions]="[5, 10, 20]"
+    (page)="cambiarPagina($event)"
+    showFirstLastButtons>
+  </mat-paginator>
 </div>
