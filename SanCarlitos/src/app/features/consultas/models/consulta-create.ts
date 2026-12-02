@@ -3,6 +3,15 @@ export interface ConsultaCreate {
   veterinarioId: number;
   fechaConsulta: string;
   motivo: string;
-  diagnostico?: string | null;
+  diagnostico: string;
+  costo: number;
+  tratamientos: CrearTratamiento[];
+}
+
+export interface CrearTratamiento {
+  descripcion: string;
+  medicamento: string;
+  dosis: string;
+  duracionDias: number;
   costo: number;
 }

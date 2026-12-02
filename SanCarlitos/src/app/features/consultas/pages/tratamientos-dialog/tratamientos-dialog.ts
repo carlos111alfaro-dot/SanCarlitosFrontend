@@ -1,28 +1,28 @@
 
-import { CommonModule } from '@angular/common';
 import {
   Component,
   Inject,
-  inject,
   OnInit,
+  inject,
   ChangeDetectorRef
 } from '@angular/core';
 
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
+import { CommonModule } from '@angular/common';
+
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDividerModule } from '@angular/material/divider';
 
-import { Tratamiento } from '../../models/tratamiento';
-import { TratamientoService } from '../../service/tratamiento';
+import { TratamientoServices } from '../../../tratamientos/services/tratamiento-services';
+import { Tratamiento } from '../../../tratamientos/models/tratamiento';
 
 interface DialogData {
   consultaId: number;
   motivo: string;
-  diagnostico?: string | null;
-  mascotaNombre?: string;
+  mascotaNombre: string;
 }
 
 @Component({
@@ -30,10 +30,10 @@ interface DialogData {
   standalone: true,
   imports: [
     CommonModule,
-    MatButtonModule,
-    MatCardModule,
     MatDialogModule,
+    MatButtonModule,
     MatIconModule,
+    MatCardModule,
     MatProgressSpinnerModule,
     MatDividerModule
   ],
@@ -42,13 +42,12 @@ interface DialogData {
 })
 export class TratamientosDialog implements OnInit {
 
-  private tratamientoService = inject(TratamientoService);
+  private tratamientoService = inject(TratamientoServices);
   private cdr = inject(ChangeDetectorRef);
 
   tratamientos: Tratamiento[] = [];
 
   cargando = false;
-
   error = false;
 
   constructor(
@@ -73,11 +72,13 @@ export class TratamientosDialog implements OnInit {
 
           console.log('Tratamientos recibidos:', respuesta);
 
-          this.tratamientos = respuesta;
-
+          this.tratamientos = respuesta ?? [];
           this.cargando = false;
 
           this.cdr.detectChanges();
+
+          console.log('Cargando:', this.cargando);
+          console.log('Cantidad:', this.tratamientos.length);
 
         },
 

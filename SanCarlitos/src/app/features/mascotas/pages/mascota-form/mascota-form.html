@@ -1,10 +1,8 @@
-
 <h2 mat-dialog-title>{{ titulo }}</h2>
 
 <mat-dialog-content>
-  <form [formGroup]="formulario">
 
-    <hr>
+  <form [formGroup]="formulario">
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Nombre</mat-label>
@@ -24,21 +22,11 @@
         <mat-option value="Ave">Ave</mat-option>
         <mat-option value="Otro">Otro</mat-option>
       </mat-select>
-
-      @if (formulario.get('especie')?.hasError('required') &&
-           formulario.get('especie')?.touched) {
-        <mat-error>La especie es obligatoria</mat-error>
-      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Raza</mat-label>
       <input matInput formControlName="raza">
-
-      @if (formulario.get('raza')?.hasError('required') &&
-           formulario.get('raza')?.touched) {
-        <mat-error>La raza es obligatoria</mat-error>
-      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="w-100">
@@ -47,48 +35,44 @@
         <mat-option value="Macho">Macho</mat-option>
         <mat-option value="Hembra">Hembra</mat-option>
       </mat-select>
-
-      @if (formulario.get('sexo')?.hasError('required') &&
-           formulario.get('sexo')?.touched) {
-        <mat-error>El sexo es obligatorio</mat-error>
-      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Fecha de nacimiento</mat-label>
-      <input
-        matInput
-        type="date"
-        formControlName="fechaNacimiento">
-
-      @if (formulario.get('fechaNacimiento')?.hasError('required') &&
-           formulario.get('fechaNacimiento')?.touched) {
-        <mat-error>La fecha de nacimiento es obligatoria</mat-error>
-      }
+      <input matInput type="date" formControlName="fechaNacimiento">
     </mat-form-field>
 
-    <!-- SELECTOR DE PROPIETARIO -->
-    <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Propietario</mat-label>
+    <mat-form-field appearance="outline">
 
-      <mat-select formControlName="propietarioId">
-        @for (propietario of propietarios; track propietario.id) {
-          <mat-option [value]="propietario.id">
-            {{ propietario.nombre }} {{ propietario.apellido }}
-          </mat-option>
-        }
-      </mat-select>
+  <mat-label>Seleccionar propietario</mat-label>
 
-      @if (formulario.get('propietarioId')?.hasError('required') &&
-           formulario.get('propietarioId')?.touched) {
-        <mat-error>Debe seleccionar un propietario</mat-error>
-      }
-    </mat-form-field>
+  <mat-select formControlName="propietarioId">
+
+    @for (propietario of propietarios; track propietario.id) {
+
+      <mat-option [value]="propietario.id">
+
+        {{ propietario.nombre }}
+
+      </mat-option>
+
+    }
+
+  </mat-select>
+
+  <mat-error>
+    Debe seleccionar un propietario.
+  </mat-error>
+
+</mat-form-field>
+
 
   </form>
+
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
+
   <button mat-button (click)="cancelar()">
     Cancelar
   </button>
@@ -96,4 +80,5 @@
   <button mat-flat-button color="primary" (click)="guardar()">
     Guardar
   </button>
+
 </mat-dialog-actions>

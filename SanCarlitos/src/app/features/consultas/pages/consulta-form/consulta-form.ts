@@ -1,6 +1,5 @@
-
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import {
   FormArray,
   FormBuilder,
@@ -8,7 +7,6 @@ import {
   Validators
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { forkJoin, finalize } from 'rxjs';
 
 // Angular Material
 import { MatButtonModule } from '@angular/material/button';
@@ -24,11 +22,12 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 // Servicios y modelos
-import { ConsultasService } from '../../service/consultas';
-import { CrearConsulta } from '../../models/consulta';
-import { MascotasService } from '../../../mascotas/service/mascotas';
-import { PropietariosService } from '../../../propietarios/service/propietarios';
-import { VeterinariosService } from '../../../veterinarios/service/veterinarios';
+import { ConsultaServices } from '../../services/consulta-services';
+import { ConsultaCreate } from '../../models/consulta-create';
+import { VeterinarioServices } from '../../../veterinarios/services/veterinario-services';
+import { MascotasService } from '../../../mascotas/services/mascotas';
+import { Veterinario } from '../../../veterinarios/models/veterinario';
+import { Mascota } from '../../../mascotas/models/mascota';
 
 @Component({
   selector: 'app-consulta-form',
@@ -53,26 +52,22 @@ import { VeterinariosService } from '../../../veterinarios/service/veterinarios'
 })
 export class ConsultaForm implements OnInit {
 
+  // Inyección de dependencias
   private fb = inject(FormBuilder);
-  private consultaService = inject(ConsultasService);
-  private mascotasService = inject(MascotasService);
-  private propietariosService = inject(PropietariosService);
-  private veterinariosService = inject(VeterinariosService);
+  private consultaService = inject(ConsultaServices);
   private snackBar = inject(MatSnackBar);
   private router = inject(Router);
+  private mascotasService = inject(MascotasService);
+  private veterinarioServices = inject(VeterinarioServices);
 
+
+  // Estado del formulario
   guardando = false;
-  cargandoListas = false;
-
-  // Listas para los selectores
-  propietarios: any[] = [];
-  mascotas: any[] = [];
-  mascotasFiltradas: any[] = [];
-  veterinarios: any[] = [];
+  mascotas: Mascota[] = [];
+  veterinarios: Veterinario[] = [];
 
   // Formulario principal
   formulario = this.fb.group({
-    propietarioId: [null as number | null, Validators.required],
     mascotaId: [null as number | null, Validators.required],
     veterinarioId: [null as number | null, Validators.required],
 
@@ -84,9 +79,10 @@ export class ConsultaForm implements OnInit {
       Validators.maxLength(250)
     ]],
 
-    // DIAGNÓSTICO: campo opcional
     diagnostico: ['', [
-      Validators.maxLength(1000)
+      Validators.required,
+      Validators.minLength(3),
+      Validators.maxLength(500)
     ]],
 
     costo: [0, [
@@ -100,116 +96,7 @@ export class ConsultaForm implements OnInit {
     ])
   });
 
-  ngOnInit(): void {
-    this.cargarListas();
-  }
-
-  // Cargar propietarios, mascotas y veterinarios
-  cargarListas(): void {
-    this.cargandoListas = true;
-
-    forkJoin({
-      propietarios: this.propietariosService.listar(),
-      mascotas: this.mascotasService.listar(),
-      veterinarios: this.veterinariosService.listar()
-    })
-      .pipe(
-        finalize(() => {
-          this.cargandoListas = false;
-        })
-      )
-      .subscribe({
-        next: (resultado) => {
-          this.propietarios = resultado.propietarios ?? [];
-          this.mascotas = resultado.mascotas ?? [];
-          this.veterinarios = resultado.veterinarios ?? [];
-
-          console.log('Propietarios cargados:', this.propietarios);
-          console.log('Mascotas cargadas:', this.mascotas);
-          console.log('Veterinarios cargados:', this.veterinarios);
-
-          // Actualizar mascotas si ya existe un propietario seleccionado
-          const propietarioId =
-            this.formulario.get('propietarioId')?.value;
-
-          if (propietarioId !== null && propietarioId !== undefined) {
-            this.cambiarPropietario(Number(propietarioId));
-          }
-        },
-
-        error: (error) => {
-          console.error('Error al cargar las listas:', error);
-
-          this.snackBar.open(
-            'No se pudieron cargar propietarios, mascotas o veterinarios.',
-            'Cerrar',
-            { duration: 5000 }
-          );
-        }
-      });
-  }
-
-  // Seleccionar propietario y filtrar sus mascotas
-  cambiarPropietario(propietarioId: number | null): void {
-    // Limpiar la mascota seleccionada anteriormente
-    this.formulario.patchValue({
-      mascotaId: null
-    });
-
-    if (propietarioId === null || propietarioId === undefined) {
-      this.mascotasFiltradas = [];
-      return;
-    }
-
-    const idPropietario = Number(propietarioId);
-
-    console.log('ID DEL PROPIETARIO SELECCIONADO:', idPropietario);
-
-    // Filtrar por la propiedad propietarioId del modelo Mascota
-    this.mascotasFiltradas = this.mascotas.filter(
-      mascota => Number(mascota.propietarioId) === idPropietario
-    );
-
-    console.log('MASCOTAS DEL PROPIETARIO:', this.mascotasFiltradas);
-
-    if (this.mascotasFiltradas.length === 0) {
-      console.warn(
-        'No se encontraron mascotas para el propietario:',
-        idPropietario
-      );
-    }
-  }
-
-  // Nombre completo del propietario
-  nombrePropietario(propietario: any): string {
-    const nombre = propietario.nombre ?? propietario.Nombre ?? '';
-    const apellido = propietario.apellido ?? propietario.Apellido ?? '';
-
-    return `${nombre} ${apellido}`.trim() ||
-      `Propietario ${propietario.id ?? propietario.Id}`;
-  }
-
-  // Nombre de la mascota
-  nombreMascota(mascota: any): string {
-    const nombre =
-      mascota.nombre ??
-      mascota.Nombre ??
-      mascota.nombreMascota ??
-      mascota.NombreMascota;
-
-    return nombre || `Mascota ${mascota.id ?? mascota.Id}`;
-  }
-
-  // Nombre completo del veterinario
-  nombreVeterinario(veterinario: any): string {
-    const nombre = veterinario.nombre ?? veterinario.Nombre ?? '';
-    const apellido = veterinario.apellido ?? veterinario.Apellido ?? '';
-
-    return `${nombre} ${apellido}`.trim() ||
-      `Veterinario ${veterinario.id ?? veterinario.Id}`;
-  }
-
-  // FormArray de tratamientos
+  // Obtener el FormArray de tratamientos
   get tratamientos(): FormArray {
     return this.formulario.get('tratamientos') as FormArray;
   }
@@ -275,8 +162,42 @@ export class ConsultaForm implements OnInit {
     return costoConsulta + this.costoTratamientos;
   }
 
+  ngOnInit(): void {
+    this.listarMascotas();
+    this.listarVeterinarios();
+  }
+
+  listarMascotas(): void {
+    this.mascotasService.listarPaginado({
+      pageNumber: 1,
+      pageSize: 100
+    }).subscribe({
+      next: (data) => {
+        this.mascotas = data.items;
+      },
+      error: (error) => {
+        console.error('Error al listar mascotas:', error);
+      }
+    });
+  }
+
+  listarVeterinarios(): void {
+    this.veterinarioServices.listarPaginado({
+      pageNumber: 1,
+      pageSize: 100
+    }).subscribe({
+      next: (data) => {
+        this.veterinarios = data.items;
+      },
+      error: (error) => {
+        console.error('Error al listar veterinarios:', error);
+      }
+    });
+  }
+
   // Registrar consulta completa
   guardar(): void {
+
     if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
 
@@ -295,18 +216,15 @@ export class ConsultaForm implements OnInit {
 
     const valor = this.formulario.getRawValue();
 
-    const dto: CrearConsulta = {
+    const dto: ConsultaCreate = {
       mascotaId: valor.mascotaId!,
       veterinarioId: valor.veterinarioId!,
       fechaConsulta: valor.fechaConsulta!,
       motivo: valor.motivo!,
-
-      // DIAGNÓSTICO: enviar el texto o null si está vacío
-      diagnostico: valor.diagnostico?.trim() || null,
-
+      diagnostico: valor.diagnostico!,
       costo: Number(valor.costo),
 
-      tratamientos: (valor.tratamientos ?? []).map(t => ({
+      tratamientos: valor.tratamientos.map(t => ({
         descripcion: t.descripcion!,
         medicamento: t.medicamento!,
         dosis: t.dosis!,
@@ -317,40 +235,40 @@ export class ConsultaForm implements OnInit {
 
     this.guardando = true;
 
-    this.consultaService.crearCompleta(dto)
-      .pipe(
-        finalize(() => {
-          this.guardando = false;
-        })
-      )
-      .subscribe({
-        next: (respuesta) => {
-          this.snackBar.open(
-            `${respuesta.mensaje ?? 'Consulta registrada correctamente.'} Total: ${respuesta.costoTotal ?? this.costoTotal} Bs.`,
-            'Cerrar',
-            { duration: 5000 }
-          );
+    this.consultaService.consultaCreate(dto).subscribe({
 
-          this.router.navigate(['/consultas']);
-        },
+      next: (respuesta) => {
+        this.guardando = false;
 
-        error: (error) => {
-          console.error('Error al registrar consulta:', error);
+        this.snackBar.open(
+          `${respuesta.mensaje} Total: ${respuesta.costoTotal} Bs.`,
+          'Cerrar',
+          { duration: 5000 }
+        );
 
-          const mensaje = error.error?.mensaje ??
-            'No se pudo registrar la consulta.';
+        this.router.navigate(['/consultas']);
+      },
 
-          this.snackBar.open(
-            mensaje,
-            'Cerrar',
-            { duration: 5000 }
-          );
-        }
-      });
+      error: (error) => {
+        this.guardando = false;
+
+        const mensaje = error.error?.mensaje ||
+          'No se pudo registrar la consulta.';
+
+        this.snackBar.open(
+          mensaje,
+          'Cerrar',
+          { duration: 5000 }
+        );
+      }
+
+    });
   }
 
   // Cancelar y volver al listado
   cancelar(): void {
     this.router.navigate(['/consultas']);
   }
+
 }
+

@@ -3,7 +3,7 @@ export interface MascotaQuery {
   pageSize: number;
   nombre?: string;
   especie?: string;
-  propietarioId?: number;
+  propietarioNombre?: string;
   ordenarPor?: string;
   descendente?: boolean;
 

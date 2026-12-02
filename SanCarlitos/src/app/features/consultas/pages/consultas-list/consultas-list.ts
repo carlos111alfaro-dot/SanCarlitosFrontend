@@ -1,316 +1,169 @@
 
-import {
-  Component,
-  OnInit,
-  AfterViewInit,
-  ViewChild,
-  inject,
-  ChangeDetectorRef
-} from '@angular/core';
-
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
 
-import {
-  MatTableModule,
-  MatTableDataSource
-} from '@angular/material/table';
-
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatCardModule } from '@angular/material/card';
-
-import {
-  MatDialog,
-  MatDialogModule
-} from '@angular/material/dialog';
-
-import {
-  MatSnackBar,
-  MatSnackBarModule
-} from '@angular/material/snack-bar';
-
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
 
-import {
-  MatPaginator,
-  MatPaginatorModule,
-  PageEvent
-} from '@angular/material/paginator';
-
-import { MatTooltipModule } from '@angular/material/tooltip';
-
-import { ConsultasService } from '../../service/consultas';
+import { ConsultaServices } from '../../services/consulta-services';
 import { Consulta } from '../../models/consulta';
+import { ConsultaQuery } from '../../models/consulta-query';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TratamientosDialog } from '../tratamientos-dialog/tratamientos-dialog';
-import { ConfirmarConsultaDialog } from '../confirmar-dialog/confirmar-dialog';
+import { Router } from '@angular/router';
+import { ConfirmarDialog } from '../../../usuarios/pages/confirmar-dialog/confirmar-dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
-  selector: 'app-consulta-lista',
-  standalone: true,
+  selector: 'app-consulta-list',
   imports: [
-    CommonModule,
-    FormsModule,
-    RouterModule,
-    MatTableModule,
-    MatButtonModule,
-    MatIconModule,
-    MatCardModule,
-    MatDialogModule,
-    MatSnackBarModule,
-    MatProgressSpinnerModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatPaginatorModule,
-    MatTooltipModule
-  ],
+  CommonModule,
+  FormsModule,
+  MatTableModule,
+  MatPaginatorModule,
+  MatFormFieldModule,
+  MatInputModule,
+  MatButtonModule,
+  MatIconModule,
+  MatDialogModule
+],
   templateUrl: './consultas-list.html',
-  styleUrl: './consultas-list.css'
+styleUrl: './consultas-list.css'
 })
-export class ConsultaListaComponent
-  implements OnInit, AfterViewInit {
+export class ConsultasList implements OnInit {
 
-  private consultaService = inject(ConsultasService);
+  private consultaService = inject(ConsultaServices);
   private dialog = inject(MatDialog);
+  private router = inject(Router);
   private snackBar = inject(MatSnackBar);
-  private cdr = inject(ChangeDetectorRef);
-
-  @ViewChild(MatPaginator)
-  paginator!: MatPaginator;
-
-  consultas: Consulta[] = [];
-
-  dataSource = new MatTableDataSource<Consulta>([]);
-
-  cargando = false;
-  textoBusqueda = '';
-
-  totalRegistros = 0;
-  paginaActual = 0;
-  tamanioPagina = 10;
-
+  
   columnas: string[] = [
     'id',
-    'mascota',
-    'veterinario',
-    'fecha',
+    'mascotaNombre',
+    'veterinarioNombre',
+    'fechaConsulta',
     'motivo',
     'diagnostico',
     'costo',
     'acciones'
   ];
 
+  dataSource = new MatTableDataSource<Consulta>([]);
+
+  totalRegistros = 0;
+  paginaActual = 0;
+  tamanioPagina = 5;
+  filtro = '';
+
   ngOnInit(): void {
-    this.configurarBusqueda();
-    this.obtenerConsultas();
+    this.listar();
   }
 
-  ngAfterViewInit(): void {
-    this.conectarPaginador();
-  }
+  listar(): void {
 
-  private conectarPaginador(): void {
-    if (!this.paginator) {
-      return;
-    }
+    const consulta: ConsultaQuery = {
+  pageNumber: this.paginaActual + 1,
+  pageSize: this.tamanioPagina,
+  mascotaNombre: this.filtro || undefined,
+  veterinarioNombre: this.filtro || undefined
+};
 
-    this.dataSource.paginator = this.paginator;
-    this.actualizarTotal();
-  }
+    this.consultaService.listarPaginado(consulta).subscribe({
 
-  private actualizarTotal(): void {
-    this.totalRegistros = this.dataSource.filteredData.length;
-  }
-
-  private configurarBusqueda(): void {
-    this.dataSource.filterPredicate = (
-      consulta: Consulta,
-      filtro: string
-    ): boolean => {
-      const texto = [
-        consulta.id,
-        consulta.mascotaNombre,
-        consulta.veterinarioNombre,
-        consulta.fechaConsulta,
-        consulta.motivo,
-        consulta.diagnostico,
-        consulta.costo
-      ]
-        .map(valor => String(valor ?? ''))
-        .join(' ')
-        .toLowerCase();
-
-      return texto.includes(filtro);
-    };
-  }
-
-  obtenerConsultas(): void {
-    this.cargando = true;
-
-    this.consultaService.obtenerTodas().subscribe({
-      next: (respuesta: any) => {
-        let lista: Consulta[] = [];
-
-        if (Array.isArray(respuesta)) {
-          lista = respuesta;
-        } else if (Array.isArray(respuesta?.$values)) {
-          lista = respuesta.$values;
-        } else if (Array.isArray(respuesta?.data)) {
-          lista = respuesta.data;
-        } else if (Array.isArray(respuesta?.datos)) {
-          lista = respuesta.datos;
-        }
-
-        this.consultas = lista;
-        this.dataSource.data = [...lista];
-
-        this.dataSource.filter = this.textoBusqueda
-          .trim()
-          .toLowerCase();
-
-        this.cargando = false;
-        this.cdr.detectChanges();
-
-        this.conectarPaginador();
-
-        if (this.paginator) {
-          this.paginator.firstPage();
-        }
-
-        this.actualizarTotal();
-
-        if (lista.length === 0) {
-          this.snackBar.open(
-            'No hay consultas registradas.',
-            'Cerrar',
-            { duration: 3000 }
-          );
-        } else {
-          this.snackBar.open(
-            `Se cargaron ${lista.length} consultas correctamente.`,
-            'Cerrar',
-            { duration: 2500 }
-          );
-        }
+      next: (respuesta) => {
+        this.dataSource.data = respuesta.items;
+        this.totalRegistros = respuesta.totalCount;
+        this.paginaActual = respuesta.pageNumber - 1;
+        this.tamanioPagina = respuesta.pageSize;
       },
 
       error: (error) => {
-        console.error('Error al cargar las consultas:', error);
-
-        this.cargando = false;
-        this.cdr.detectChanges();
-
-        this.snackBar.open(
-          'Error al cargar las consultas. Verifica la API.',
-          'Cerrar',
-          { duration: 4000 }
-        );
+        console.error('Error al cargar consultas', error);
       }
+
     });
   }
 
-  buscar(): void {
-    this.dataSource.filter = this.textoBusqueda
-      .trim()
-      .toLowerCase();
+  irNuevaConsulta(): void {
+  this.router.navigate(['/consultas/nueva']);
+}
 
-    this.actualizarTotal();
+  buscar(event: Event): void {
 
-    if (this.paginator) {
-      this.paginator.firstPage();
-    }
+  const valor = (event.target as HTMLInputElement).value;
 
-    this.cdr.detectChanges();
-  }
+  this.filtro = valor.trim();
+
+  this.paginaActual = 0;
+
+  this.listar();
+
+}
 
   cambiarPagina(event: PageEvent): void {
     this.paginaActual = event.pageIndex;
     this.tamanioPagina = event.pageSize;
+    this.listar();
   }
 
   verTratamientos(consulta: Consulta): void {
-    console.log('Consulta seleccionada:', consulta);
+  this.dialog.open(TratamientosDialog, {
+    width: '800px',
+    data: {
+      ...consulta,
+      consultaId: consulta.id
+    }
+  });
+}
 
-    this.dialog.open(TratamientosDialog, {
-      width: '750px',
-      maxWidth: '95vw',
-      data: {
-        consultaId: consulta.id,
-        motivo: consulta.motivo,
-        mascotaNombre: consulta.mascotaNombre,
-        diagnostico: consulta.diagnostico
-      }
+ // ELIMINAR Consulta
+  eliminar(consulta: Consulta): void {
+
+    const dialogRef = this.dialog.open(ConfirmarDialog, {
+      width: '400px',
+      disableClose: true
     });
-  }
 
-  eliminarConsulta(consulta: Consulta): void {
-    const dialogRef = this.dialog.open(
-      ConfirmarConsultaDialog,
-      {
-        width: '400px',
-        maxWidth: '95vw',
-        disableClose: true
-      }
-    );
+    dialogRef.afterClosed().subscribe(confirmado => {
 
-    dialogRef.afterClosed().subscribe((confirmado: boolean) => {
-      if (confirmado !== true) {
-        return;
-      }
+      if (confirmado) {
 
-      this.consultaService.eliminar(consulta.id).subscribe({
-        next: () => {
-          this.consultas = this.consultas.filter(
-            c => c.id !== consulta.id
-          );
+        this.consultaService.eliminar(consulta.id).subscribe({
 
-          this.dataSource.data = [...this.consultas];
+          next: () => {
 
-          this.dataSource.filter = this.textoBusqueda
-            .trim()
-            .toLowerCase();
+            this.mensaje('Consulta eliminada correctamente');
 
-          this.actualizarTotal();
+            this.listar();
 
-          this.cdr.detectChanges();
+          },
 
-          if (this.paginator) {
-            const ultimaPaginaValida = Math.max(
-              0,
-              Math.ceil(
-                this.totalRegistros / this.paginator.pageSize
-              ) - 1
-            );
-
-            if (this.paginator.pageIndex > ultimaPaginaValida) {
-              this.paginator.pageIndex = ultimaPaginaValida;
-            }
-
-            this.paginaActual = this.paginator.pageIndex;
-            this.tamanioPagina = this.paginator.pageSize;
+          error: () => {
+            this.mensaje('Error al eliminar la consulta');
           }
 
-          this.snackBar.open(
-            'Consulta eliminada correctamente.',
-            'Cerrar',
-            { duration: 3000 }
-          );
-        },
+        });
 
-        error: (error) => {
-          console.error('Error al eliminar la consulta:', error);
+      }
 
-          this.snackBar.open(
-            error?.error?.mensaje ||
-              'No se pudo eliminar la consulta.',
-            'Cerrar',
-            { duration: 4000 }
-          );
-        }
-      });
     });
+
   }
+
+  // MENSAJES
+  private mensaje(texto: string): void {
+
+    this.snackBar.open(texto, 'Cerrar', {
+      duration: 3000,
+      horizontalPosition: 'end',
+      verticalPosition: 'top'
+    });
+
+  }
+
 }

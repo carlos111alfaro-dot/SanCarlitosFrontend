@@ -1,77 +1,100 @@
-
 <h2 mat-dialog-title>
   Tratamientos de la consulta #{{ data.consultaId }}
 </h2>
+
 <mat-dialog-content>
-  <!-- INFORMACIÓN GENERAL DE LA CONSULTA -->
+
   <div class="consulta-info">
+
     <p>
       <strong>Mascota:</strong>
-      {{ data.mascotaNombre || 'No disponible' }}
+      {{ data.mascotaNombre }}
     </p>
+
     <p>
       <strong>Motivo:</strong>
-      {{ data.motivo || 'No especificado' }}
+      {{ data.motivo }}
     </p>
-    <!-- DIAGNÓSTICO -->
-    <p>
-      <strong>Diagnóstico:</strong>
-      {{ data.diagnostico?.trim() || 'Sin diagnóstico registrado' }}
-    </p>
+
   </div>
-  <mat-divider></mat-divider>
+
   @if (cargando) {
+
     <div class="loading">
+
       <mat-spinner diameter="35"></mat-spinner>
-      <p>Cargando tratamientos...</p>
+
     </div>
-  } @else if (error) {
-    <div class="empty-state">
-      <mat-icon color="warn">error</mat-icon>
-      <p>No se pudieron cargar los tratamientos.</p>
-    </div>
-  } @else if (tratamientos.length > 0) {
-    <div class="tratamientos-list">
+
+  } @else {
+
+    @if (tratamientos.length > 0) {
+
       @for (tratamiento of tratamientos; track tratamiento.id) {
+
         <mat-card class="tratamiento-item">
+
           <mat-card-header>
+
             <mat-card-title>
               {{ tratamiento.descripcion }}
             </mat-card-title>
+
             <mat-card-subtitle>
               Tratamiento #{{ tratamiento.id }}
             </mat-card-subtitle>
+
           </mat-card-header>
+
           <mat-card-content>
+
             <p>
               <strong>Medicamento:</strong>
-              {{ tratamiento.medicamento || 'No especificado' }}
+              {{ tratamiento.medicamento }}
             </p>
+
             <p>
               <strong>Dosis:</strong>
-              {{ tratamiento.dosis || 'No especificada' }}
+              {{ tratamiento.dosis }}
             </p>
+
             <p>
               <strong>Duración:</strong>
               {{ tratamiento.duracionDias }} días
             </p>
+
             <p>
               <strong>Costo:</strong>
               {{ tratamiento.costo | number:'1.2-2' }} Bs.
             </p>
+
           </mat-card-content>
+
         </mat-card>
+
       }
-    </div>
-  } @else {
-    <div class="empty-state">
-      <mat-icon>info</mat-icon>
-      <p>Esta consulta no tiene tratamientos registrados.</p>
-    </div>
+
+    } @else {
+
+      <p class="empty-state">
+        Esta consulta no tiene tratamientos registrados.
+      </p>
+
+    }
+
   }
+
 </mat-dialog-content>
+
 <mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close>
+
+  <button
+    mat-button
+    mat-dialog-close>
+
     Cerrar
+
   </button>
+
 </mat-dialog-actions>
+

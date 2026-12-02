@@ -3,11 +3,11 @@
   "version": 1,
   "cli": {
     "packageManager": "npm",
-    "analytics": "e0bd5fc3-946f-4d23-8a95-9ee6062566da"
+    "analytics": "dbc74ac7-0c5a-437e-8c95-ac054140e134"
   },
   "newProjectRoot": "projects",
   "projects": {
-    "SanCarlitos": {
+    "PrimerProyecto": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -63,10 +63,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "SanCarlitos:build:production"
+              "buildTarget": "PrimerProyecto:build:production"
             },
             "development": {
-              "buildTarget": "SanCarlitos:build:development"
+              "buildTarget": "PrimerProyecto:build:development"
             }
           },
           "defaultConfiguration": "development"

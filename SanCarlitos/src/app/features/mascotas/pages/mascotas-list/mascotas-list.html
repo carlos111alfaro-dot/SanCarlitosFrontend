@@ -1,175 +1,179 @@
 <div class="contenedor">
 
-  <!-- ENCABEZADO -->
-  <div class="encabezado">
-    <div>
-      <h1>Gestión de mascotas</h1>
-      <p>Administración de mascotas registradas</p>
+  <!-- ENCABEZADO PRINCIPAL -->
+<header class="encabezado-principal">
+
+  <div class="encabezado-info">
+    <h1>Gestión de mascotas</h1>
+    <p>Administración y seguimiento de mascotas registradas</p>
+  </div>
+
+</header>
+
+  <!-- BUSCADOR -->
+  <section class="tarjeta-busqueda">
+
+    <div class="titulo-busqueda">
+      <mat-icon>search</mat-icon>
+      <strong>Buscar mascotas</strong>
     </div>
 
-    <button
-      mat-flat-button
-      color="primary"
-      (click)="nuevo()">
-
-      <mat-icon>add</mat-icon>
-      Nueva mascota
-    </button>
-  </div>
+   <div class="campos-busqueda">
 
   <!-- BUSCADOR -->
   <mat-form-field appearance="outline" class="buscador">
+
     <mat-label>Buscar mascota</mat-label>
 
     <input
       matInput
-      type="text"
-      placeholder="Nombre de mascota, especie o propietario"
-      [value]="textoBusqueda"
-      (input)="buscar($event)">
+      placeholder="Nombre, especie o propietario"
+      [(ngModel)]="filtro"
+      (keyup)="buscar($event)">
 
-    <mat-icon matSuffix>search</mat-icon>
+    <mat-icon matSuffix>pets</mat-icon>
+
   </mat-form-field>
 
-  <!-- TABLA -->
-  <div class="tabla-contenedor">
+  <!-- BOTÓN NUEVA MASCOTA -->
+  <button
+    mat-flat-button
+    class="btn-nueva-mascota"
+    (click)="nuevo()">
 
-    <table mat-table [dataSource]="dataSource">
+    <mat-icon>add</mat-icon>
+    Nueva mascota
 
-      <!-- ID -->
-      <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef>
-          ID
-        </th>
+  </button>
 
-        <td mat-cell *matCellDef="let mascota">
-          {{ mascota.id }}
-        </td>
-      </ng-container>
+</div>
 
-      <!-- NOMBRE -->
-      <ng-container matColumnDef="nombre">
-        <th mat-header-cell *matHeaderCellDef>
-          Nombre
-        </th>
+  </section>
 
-        <td mat-cell *matCellDef="let mascota">
-          {{ mascota.nombre }}
-        </td>
-      </ng-container>
+  <!-- REGISTRO DE MASCOTAS -->
+  <section class="tarjeta-registro">
 
-      <!-- ESPECIE -->
-      <ng-container matColumnDef="especie">
-        <th mat-header-cell *matHeaderCellDef>
-          Especie
-        </th>
+    <div class="titulo-seccion">
 
-        <td mat-cell *matCellDef="let mascota">
-          {{ mascota.especie }}
-        </td>
-      </ng-container>
+      <div class="numero-seccion">01</div>
 
-      <!-- RAZA -->
-      <ng-container matColumnDef="raza">
-        <th mat-header-cell *matHeaderCellDef>
-          Raza
-        </th>
+      <div>
+        <h2>Registro de mascotas</h2>
+        <p>Listado de mascotas registradas</p>
+      </div>
 
-        <td mat-cell *matCellDef="let mascota">
-          {{ mascota.raza }}
-        </td>
-      </ng-container>
+      <mat-icon class="icono-seccion">pets</mat-icon>
 
-      <!-- SEXO -->
-      <ng-container matColumnDef="sexo">
-        <th mat-header-cell *matHeaderCellDef>
-          Sexo
-        </th>
+    </div>
 
-        <td mat-cell *matCellDef="let mascota">
-          {{ mascota.sexo }}
-        </td>
-      </ng-container>
+    <!-- TABLA -->
+    <div class="tabla-contenedor">
 
-      <!-- FECHA DE NACIMIENTO -->
-      <ng-container matColumnDef="fechaNacimiento">
-        <th mat-header-cell *matHeaderCellDef>
-          Fecha nacimiento
-        </th>
+      <table mat-table [dataSource]="dataSource">
 
-        <td mat-cell *matCellDef="let mascota">
-          {{ mascota.fechaNacimiento | date:'dd/MM/yyyy' }}
-        </td>
-      </ng-container>
+        <!-- ID -->
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="numero-id">{{element.id}}</span>
+          </td>
+        </ng-container>
 
-      <!-- PROPIETARIO -->
-<ng-container matColumnDef="propietarioId">
-  <th mat-header-cell *matHeaderCellDef>
-    Propietario
-  </th>
+        <!-- NOMBRE -->
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef>Mascota</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="dato-mascota">
+              <mat-icon>pets</mat-icon>
+              <strong>{{element.nombre}}</strong>
+            </div>
+          </td>
+        </ng-container>
 
-  <td mat-cell *matCellDef="let mascota">
-    {{ mascota.propietario || 'No disponible' }}
-  </td>
-</ng-container>
+        <!-- ESPECIE -->
+        <ng-container matColumnDef="especie">
+          <th mat-header-cell *matHeaderCellDef>Especie</th>
+          <td mat-cell *matCellDef="let element">
+            {{element.especie}}
+          </td>
+        </ng-container>
 
-      <!-- ACCIONES -->
-      <ng-container matColumnDef="acciones">
-        <th mat-header-cell *matHeaderCellDef>
-          Acciones
-        </th>
+        <!-- RAZA -->
+        <ng-container matColumnDef="raza">
+          <th mat-header-cell *matHeaderCellDef>Raza</th>
+          <td mat-cell *matCellDef="let element">
+            {{element.raza}}
+          </td>
+        </ng-container>
 
-        <td mat-cell *matCellDef="let mascota">
+        <!-- SEXO -->
+        <ng-container matColumnDef="sexo">
+          <th mat-header-cell *matHeaderCellDef>Sexo</th>
+          <td mat-cell *matCellDef="let element">
+            {{element.sexo}}
+          </td>
+        </ng-container>
 
-          <!-- EDITAR -->
-          <button
-            mat-icon-button
-            color="primary"
-            matTooltip="Editar"
-            aria-label="Editar mascota"
-            (click)="editar(mascota)">
+        <!-- FECHA DE NACIMIENTO -->
+        <ng-container matColumnDef="fechaNacimiento">
+          <th mat-header-cell *matHeaderCellDef>Fecha de nacimiento</th>
+          <td mat-cell *matCellDef="let element">
+            {{element.fechaNacimiento}}
+          </td>
+        </ng-container>
 
-            <mat-icon>edit</mat-icon>
-          </button>
+        <!-- PROPIETARIO -->
+        <ng-container matColumnDef="propietarioId">
+          <th mat-header-cell *matHeaderCellDef>Propietario</th>
+          <td mat-cell *matCellDef="let element">
+            {{element.propietario}}
+          </td>
+        </ng-container>
 
-          <!-- ELIMINAR -->
-          <button
-            mat-icon-button
-            color="warn"
-            matTooltip="Eliminar"
-            aria-label="Eliminar mascota"
-            (click)="eliminar(mascota)">
+        <!-- ACCIONES -->
+        <ng-container matColumnDef="acciones">
 
-            <mat-icon>delete</mat-icon>
-          </button>
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
 
-        </td>
-      </ng-container>
+          <td mat-cell *matCellDef="let element">
 
-      <!-- ENCABEZADOS Y FILAS -->
-      <tr
-        mat-header-row
-        *matHeaderRowDef="columnas">
-      </tr>
+            <button
+              mat-icon-button
+              color="primary"
+              matTooltip="Editar mascota"
+              (click)="editar(element)">
+              <mat-icon>edit</mat-icon>
+            </button>
 
-      <tr
-        mat-row
-        *matRowDef="let row; columns: columnas">
-      </tr>
+            <button
+              mat-icon-button
+              color="warn"
+              matTooltip="Eliminar mascota"
+              (click)="eliminar(element)">
+              <mat-icon>delete</mat-icon>
+            </button>
 
-      <!-- SIN RESULTADOS -->
-      <tr *matNoDataRow>
-        <td
-          colspan="8"
-          class="sin-datos">
+          </td>
 
-          No se encontraron mascotas.
-        </td>
-      </tr>
+        </ng-container>
 
-    </table>
+        <!-- FILAS -->
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
 
-    <!-- PAGINACIÓN -->
+        <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+
+        <!-- SIN DATOS -->
+        <tr *matNoDataRow>
+          <td colspan="8" class="sin-datos">
+            No se encontraron mascotas.
+          </td>
+        </tr>
+
+      </table>
+
+    </div>
+
+    <!-- PAGINADOR -->
     <mat-paginator
       [length]="totalRegistros"
       [pageIndex]="paginaActual"
@@ -179,6 +183,6 @@
       showFirstLastButtons>
     </mat-paginator>
 
-  </div>
+  </section>
 
 </div>

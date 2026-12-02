@@ -1,21 +1,20 @@
-
-import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import {
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators
+} from '@angular/forms';
 
-import { MatButtonModule } from '@angular/material/button';
+import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import {
-  MatDialogModule,
-  MatDialogRef,
-  MAT_DIALOG_DATA
-} from '@angular/material/dialog';
-import { PropietariosService } from '../../../propietarios/service/propietarios';
+import { MatButtonModule } from '@angular/material/button';
+
 import { Mascota } from '../../models/mascota';
 import { Propietario } from '../../../propietarios/models/propietario';
-
+import { PropietarioServices } from '../../../propietarios/services/propietario-services';
 
 @Component({
   selector: 'app-mascota-form',
@@ -36,11 +35,13 @@ export class MascotaForm implements OnInit {
 
   private fb = inject(FormBuilder);
   private dialogRef = inject(MatDialogRef<MascotaForm>);
-  private propietariosService = inject(PropietariosService);
+   private propietarioServices = inject(PropietarioServices);
+
+  // Estado del formulario
+   guardando = false;
+   propietarios: Propietario[] = [];
 
   mascota = inject<Mascota | null>(MAT_DIALOG_DATA);
-
-  propietarios: Propietario[] = [];
 
   titulo = 'Registrar mascota';
 
@@ -54,9 +55,9 @@ export class MascotaForm implements OnInit {
   });
 
   ngOnInit(): void {
-    this.cargarPropietarios();
 
     if (this.mascota) {
+
       this.titulo = 'Editar mascota';
 
       this.formulario.patchValue({
@@ -67,31 +68,41 @@ export class MascotaForm implements OnInit {
         fechaNacimiento: this.mascota.fechaNacimiento,
         propietarioId: this.mascota.propietarioId
       });
+
     }
+    this.listarPropietarios();
+
   }
 
-  // Cargar propietarios para el selector
-  cargarPropietarios(): void {
-    this.propietariosService.listar().subscribe({
-      next: (respuesta) => {
-        this.propietarios = respuesta ?? [];
+    listarPropietarios(): void {
+    this.propietarioServices.listarPaginado({
+      pageNumber: 1,
+      pageSize: 100
+    }).subscribe({
+      next: (data) => {
+        this.propietarios = data.items;
       },
       error: (error) => {
-        console.error('Error al cargar propietarios:', error);
+        console.error('Error al listar propietarios:', error);
       }
     });
   }
 
+
   guardar(): void {
+
     if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
       return;
     }
 
     this.dialogRef.close(this.formulario.getRawValue());
+
   }
 
   cancelar(): void {
     this.dialogRef.close();
   }
+
 }
+

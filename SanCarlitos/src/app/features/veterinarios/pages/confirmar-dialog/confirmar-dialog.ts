@@ -1,4 +1,3 @@
-
 import { Component, inject } from '@angular/core';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -25,3 +24,4 @@ export class ConfirmarDialog {
     this.dialogRef.close(false);
   }
 }
+

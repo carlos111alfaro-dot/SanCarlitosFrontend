@@ -1,4 +1,3 @@
-
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -7,16 +6,14 @@ import {
   Validators
 } from '@angular/forms';
 
-import {
-  MatDialogModule,
-  MatDialogRef,
-  MAT_DIALOG_DATA
-} from '@angular/material/dialog';
+import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
-
 import { Propietario } from '../../models/propietario';
+
+
 
 @Component({
   selector: 'app-propietario-form',
@@ -27,6 +24,7 @@ import { Propietario } from '../../models/propietario';
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     MatButtonModule
   ],
   templateUrl: './propietario-form.html',
@@ -36,9 +34,7 @@ export class PropietarioForm implements OnInit {
 
   private fb = inject(FormBuilder);
 
-  private dialogRef = inject(
-    MatDialogRef<PropietarioForm>
-  );
+  private dialogRef = inject(MatDialogRef<PropietarioForm>);
 
   propietario = inject<Propietario | null>(MAT_DIALOG_DATA);
 
@@ -48,8 +44,9 @@ export class PropietarioForm implements OnInit {
     nombre: ['', Validators.required],
     apellido: ['', Validators.required],
     celular: ['', Validators.required],
-    direccion: [''],
-    correo: ['', [Validators.required, Validators.email]]
+    direccion: ['', Validators.required],
+    correo: ['', Validators.required],
+    fechaRegistro: ['', Validators.required]
   });
 
   ngOnInit(): void {
@@ -61,9 +58,10 @@ export class PropietarioForm implements OnInit {
       this.formulario.patchValue({
         nombre: this.propietario.nombre,
         apellido: this.propietario.apellido,
-        celular: this.propietario.celular ?? '',
-        direccion: this.propietario.direccion ?? '',
-        correo: this.propietario.correo ?? ''
+        celular: this.propietario.celular,
+        direccion: this.propietario.direccion,
+        correo: this.propietario.correo,
+        fechaRegistro: this.propietario.fechaRegistro
       });
 
     }
@@ -86,3 +84,5 @@ export class PropietarioForm implements OnInit {
   }
 
 }
+
+

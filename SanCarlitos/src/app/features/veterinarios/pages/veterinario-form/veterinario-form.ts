@@ -1,4 +1,3 @@
-
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -7,16 +6,14 @@ import {
   Validators
 } from '@angular/forms';
 
-import {
-  MatDialogModule,
-  MatDialogRef,
-  MAT_DIALOG_DATA
-} from '@angular/material/dialog';
+import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
-
 import { Veterinario } from '../../models/veterinario';
+
+
 
 @Component({
   selector: 'app-veterinario-form',
@@ -27,6 +24,7 @@ import { Veterinario } from '../../models/veterinario';
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     MatButtonModule
   ],
   templateUrl: './veterinario-form.html',
@@ -36,9 +34,7 @@ export class VeterinarioForm implements OnInit {
 
   private fb = inject(FormBuilder);
 
-  private dialogRef = inject(
-    MatDialogRef<VeterinarioForm>
-  );
+  private dialogRef = inject(MatDialogRef<VeterinarioForm>);
 
   veterinario = inject<Veterinario | null>(MAT_DIALOG_DATA);
 
@@ -48,8 +44,8 @@ export class VeterinarioForm implements OnInit {
     nombre: ['', Validators.required],
     apellido: ['', Validators.required],
     especialidad: ['', Validators.required],
-    celular: [''],
-    matriculaProfesional: ['', Validators.required]
+    celular: ['', Validators.required],
+    matriculaProfesional: ['', Validators.required],
   });
 
   ngOnInit(): void {
@@ -62,8 +58,8 @@ export class VeterinarioForm implements OnInit {
         nombre: this.veterinario.nombre,
         apellido: this.veterinario.apellido,
         especialidad: this.veterinario.especialidad,
-        celular: this.veterinario.celular ?? '',
-        matriculaProfesional: this.veterinario.matriculaProfesional
+        celular: this.veterinario.celular,
+        matriculaProfesional: this.veterinario.matriculaProfesional,
       });
 
     }
@@ -86,3 +82,6 @@ export class VeterinarioForm implements OnInit {
   }
 
 }
+
+
+
