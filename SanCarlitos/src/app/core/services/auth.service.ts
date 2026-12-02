@@ -159,7 +159,7 @@ export class AuthService {
       return '/administracion';
     }
 
-    if (this.obtenerRol() === 'usuario') {
+    if (this.tieneRol('Usuario')) {
       return '/mascotas';
     }
 
