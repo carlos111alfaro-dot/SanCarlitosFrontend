@@ -27,7 +27,7 @@ mat-dialog-content {
 }
 
 /* FORMULARIO */
-form {
+.formulario {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -117,6 +117,32 @@ mat-dialog-actions button[mat-flat-button]:hover {
   background: #06477f;
 }
 
+/* BOTÓN PARA MOSTRAR U OCULTAR CONTRASEÑA */
+.boton-ojo {
+  color: #075397;
+}
+
+.boton-ojo mat-icon {
+  font-size: 21px;
+}
+
+/* MENSAJE DE CONTRASEÑAS DIFERENTES */
+.error-contrasena {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: -8px 0 8px;
+  color: #df3030;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.error-contrasena mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
 /* RESPONSIVE */
 @media (max-width: 500px) {
   h2[mat-dialog-title] {
@@ -131,5 +157,9 @@ mat-dialog-actions button[mat-flat-button]:hover {
 
   mat-dialog-actions {
     padding: 14px 16px 18px !important;
+  }
+
+  .formulario {
+    gap: 8px;
   }
 }

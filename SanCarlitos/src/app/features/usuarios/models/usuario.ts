@@ -1,6 +1,8 @@
 export interface Usuario {
-    id: number;
-    nombreUsuario: string;
-    correo: string;
-    rol: string;
+     id: number;
+     NombreUsuario: string;
+     Correo: string;
+     Rol: string;
+     Activo: boolean;
+     FechaRegistro: Date;
 }

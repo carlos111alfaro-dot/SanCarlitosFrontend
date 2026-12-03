@@ -1,5 +1,6 @@
 export interface UsuarioCreate {
-    nombreUsuario: string;
-    correo: string;
-    rol: string;
+  nombreUsuario: string;
+  correo: string;
+  password: string;
+  rol: string;
 }

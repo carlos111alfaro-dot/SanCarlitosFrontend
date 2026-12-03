@@ -1,20 +1,42 @@
-<h2 mat-dialog-title>Confirmar eliminación</h2>
+
+<h2 mat-dialog-title>{{ data.titulo }}</h2>
 
 <mat-dialog-content>
-  ¿Estás seguro de que deseas eliminar este usuario?
-  Esta acción no se puede deshacer.
+  <p>{{ data.mensaje }}</p>
+
+  <!-- ADVERTENCIA AL ELIMINAR -->
+  <p
+    class="advertencia"
+    *ngIf="data.titulo.toLowerCase().includes('eliminar')">
+    Esta acción no se puede deshacer.
+  </p>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
 
-  <button mat-button (click)="cancelar()">
+  <!-- CANCELAR -->
+  <button
+    mat-button
+    type="button"
+    (click)="cancelar()">
     Cancelar
   </button>
 
-  <button mat-flat-button color="warn" (click)="confirmar()">
-    Eliminar
+  <!-- CONFIRMAR -->
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="confirmar()">
+    {{
+      data.titulo.toLowerCase().includes('eliminar')
+        ? 'Eliminar'
+        : data.titulo.toLowerCase().includes('desactivar')
+          ? 'Desactivar'
+          : data.titulo.toLowerCase().includes('activar')
+            ? 'Activar'
+            : 'Confirmar'
+    }}
   </button>
 
 </mat-dialog-actions>
-
-

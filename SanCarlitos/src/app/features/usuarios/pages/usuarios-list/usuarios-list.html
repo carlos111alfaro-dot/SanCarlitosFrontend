@@ -1,13 +1,11 @@
+
 <div class="contenedor">
 
-  <!-- ENCABEZADO PRINCIPAL -->
   <header class="encabezado-principal">
-
     <div class="encabezado-info">
       <h1>Gestión de usuarios</h1>
       <p>Administración y seguimiento de usuarios registrados</p>
     </div>
-
   </header>
 
   <!-- BUSCADOR -->
@@ -21,37 +19,51 @@
     <div class="campos-busqueda">
 
       <mat-form-field appearance="outline" class="buscador">
-
         <mat-label>Buscar usuario</mat-label>
 
         <input
           matInput
+          [value]="textoBusqueda"
+          (input)="buscar($event)"
           placeholder="Nombre de usuario, correo o rol"
-          (keyup)="buscar($event)">
+          autocomplete="off">
 
-        <mat-icon matSuffix>person_search</mat-icon>
+        <button
+          *ngIf="textoBusqueda"
+          mat-icon-button
+          matSuffix
+          type="button"
+          aria-label="Limpiar búsqueda"
+          matTooltip="Limpiar búsqueda"
+          (click)="limpiarBusqueda()">
 
+          <mat-icon>close</mat-icon>
+        </button>
+
+        <mat-icon
+          *ngIf="!textoBusqueda"
+          matSuffix>
+          person_search
+        </mat-icon>
       </mat-form-field>
 
       <button
         mat-flat-button
         class="btn-nuevo-usuario"
+        type="button"
         (click)="nuevo()">
 
         <mat-icon>add</mat-icon>
         Nuevo usuario
-
       </button>
 
     </div>
-
   </section>
 
   <!-- REGISTRO DE USUARIOS -->
   <section class="tarjeta-registro">
 
     <div class="titulo-seccion">
-
       <div class="numero-seccion">01</div>
 
       <div>
@@ -60,7 +72,6 @@
       </div>
 
       <mat-icon class="icono-seccion">groups</mat-icon>
-
     </div>
 
     <!-- TABLA -->
@@ -71,81 +82,156 @@
         <!-- ID -->
         <ng-container matColumnDef="id">
           <th mat-header-cell *matHeaderCellDef>ID</th>
-          <td mat-cell *matCellDef="let element">
-            <span class="numero-id">{{element.id}}</span>
+
+          <td mat-cell *matCellDef="let usuario">
+            <span class="numero-id">
+              {{ usuario.id }}
+            </span>
           </td>
         </ng-container>
 
         <!-- NOMBRE DE USUARIO -->
         <ng-container matColumnDef="nombreUsuario">
-          <th mat-header-cell *matHeaderCellDef>Nombre de usuario</th>
-          <td mat-cell *matCellDef="let element">
+          <th mat-header-cell *matHeaderCellDef>
+            Nombre de usuario
+          </th>
+
+          <td mat-cell *matCellDef="let usuario">
             <div class="dato-usuario">
               <mat-icon>person</mat-icon>
-              <strong>{{element.nombreUsuario}}</strong>
+              <strong>{{ usuario.nombreUsuario }}</strong>
             </div>
           </td>
         </ng-container>
 
         <!-- CORREO -->
         <ng-container matColumnDef="correo">
-          <th mat-header-cell *matHeaderCellDef>Correo electrónico</th>
-          <td mat-cell *matCellDef="let element">
-            {{element.correo}}
+          <th mat-header-cell *matHeaderCellDef>
+            Correo electrónico
+          </th>
+
+          <td mat-cell *matCellDef="let usuario">
+            {{ usuario.correo }}
           </td>
         </ng-container>
 
         <!-- ROL -->
         <ng-container matColumnDef="rol">
           <th mat-header-cell *matHeaderCellDef>Rol</th>
-          <td mat-cell *matCellDef="let element">
-            <span class="etiqueta-rol">{{element.rol}}</span>
+
+          <td mat-cell *matCellDef="let usuario">
+            <span class="etiqueta-rol">
+              {{ usuario.rol }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- ESTADO -->
+        <ng-container matColumnDef="activo">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+
+          <td mat-cell *matCellDef="let usuario">
+            <span
+              class="estado-usuario"
+              [class.activo]="usuario.activo"
+              [class.inactivo]="!usuario.activo">
+
+              <mat-icon>
+                {{ usuario.activo ? 'check_circle' : 'cancel' }}
+              </mat-icon>
+
+              {{ usuario.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- FECHA DE REGISTRO -->
+        <ng-container matColumnDef="fechaRegistro">
+          <th mat-header-cell *matHeaderCellDef>
+            Fecha de registro
+          </th>
+
+          <td mat-cell *matCellDef="let usuario">
+            {{ usuario.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}
           </td>
         </ng-container>
 
         <!-- ACCIONES -->
         <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef>
+            Acciones
+          </th>
 
-          <th mat-header-cell *matHeaderCellDef>Acciones</th>
-
-          <td mat-cell *matCellDef="let element">
+          <td
+            mat-cell
+            *matCellDef="let usuario"
+            class="celda-acciones">
 
             <button
               mat-icon-button
-              color="primary"
               class="btn-editar"
+              type="button"
               matTooltip="Editar usuario"
-              (click)="editar(element)">
+              aria-label="Editar usuario"
+              (click)="editar(usuario)">
+
               <mat-icon>edit</mat-icon>
             </button>
 
             <button
               mat-icon-button
-              color="warn"
+              class="btn-cambiar-estado"
+              [class.btn-desactivar]="usuario.activo"
+              [class.btn-activar]="!usuario.activo"
+              [matTooltip]="usuario.activo
+                ? 'Desactivar usuario'
+                : 'Activar usuario'"
+              [attr.aria-label]="usuario.activo
+                ? 'Desactivar usuario'
+                : 'Activar usuario'"
+              type="button"
+              (click)="cambiarEstado(usuario)">
+
+              <mat-icon>
+                {{ usuario.activo ? 'toggle_on' : 'toggle_off' }}
+              </mat-icon>
+            </button>
+
+            <button
+              mat-icon-button
               class="btn-eliminar"
+              type="button"
               matTooltip="Eliminar usuario"
-              (click)="eliminar(element)">
+              aria-label="Eliminar usuario"
+              (click)="eliminar(usuario)">
+
               <mat-icon>delete</mat-icon>
             </button>
 
           </td>
-
         </ng-container>
 
+        <!-- ENCABEZADOS -->
+        <tr
+          mat-header-row
+          *matHeaderRowDef="columnas">
+        </tr>
+
         <!-- FILAS -->
-        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: columnas">
+        </tr>
 
-        <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
-
-        <!-- SIN DATOS -->
+        <!-- SIN RESULTADOS -->
         <tr *matNoDataRow>
-          <td colspan="5" class="sin-datos">
-            No se encontraron usuarios.
+          <td colspan="7" class="sin-datos">
+            <mat-icon>search_off</mat-icon>
+            <span>No se encontraron usuarios.</span>
           </td>
         </tr>
 
       </table>
-
     </div>
 
     <!-- PAGINADOR -->
@@ -159,5 +245,4 @@
     </mat-paginator>
 
   </section>
-
 </div>

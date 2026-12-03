@@ -2,47 +2,196 @@
 <h2 mat-dialog-title>{{ titulo }}</h2>
 
 <mat-dialog-content>
+  <form [formGroup]="formulario" class="formulario">
 
-  <form [formGroup]="formulario">
-
+    <!-- NOMBRE DE USUARIO -->
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Nombre de usuario</mat-label>
-      <input matInput formControlName="nombreUsuario">
+
+      <input
+        matInput
+        formControlName="nombreUsuario"
+        maxlength="100">
+
+      <mat-error
+        *ngIf="formulario.controls.nombreUsuario.hasError('required')">
+        El nombre de usuario es obligatorio.
+      </mat-error>
+
+      <mat-error
+        *ngIf="formulario.controls.nombreUsuario.hasError('minlength')">
+        Debe tener al menos 3 caracteres.
+      </mat-error>
+
+      <mat-error
+        *ngIf="formulario.controls.nombreUsuario.hasError('maxlength')">
+        No puede superar los 100 caracteres.
+      </mat-error>
     </mat-form-field>
 
+    <!-- CORREO ELECTRÓNICO -->
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Correo</mat-label>
-      <input matInput type="email" formControlName="correo">
+      <mat-label>Correo electrónico</mat-label>
+
+      <input
+        matInput
+        type="email"
+        formControlName="correo"
+        maxlength="150">
+
+      <mat-error
+        *ngIf="formulario.controls.correo.hasError('required')">
+        El correo electrónico es obligatorio.
+      </mat-error>
+
+      <mat-error
+        *ngIf="formulario.controls.correo.hasError('email')">
+        Ingresa un correo electrónico válido.
+      </mat-error>
+
+      <mat-error
+        *ngIf="formulario.controls.correo.hasError('maxlength')">
+        El correo no puede superar los 150 caracteres.
+      </mat-error>
     </mat-form-field>
 
+    <!-- ROL -->
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Rol</mat-label>
+      <mat-label>Rol del usuario</mat-label>
 
       <mat-select formControlName="rol">
-        <mat-option value="Usuario">Usuario</mat-option>
-        <mat-option value="Administrador">Administrador</mat-option>
+        <mat-option
+          *ngFor="let rol of roles"
+          [value]="rol">
+          {{ rol }}
+        </mat-option>
       </mat-select>
 
+      <mat-error
+        *ngIf="formulario.controls.rol.hasError('required')">
+        Debes seleccionar un rol.
+      </mat-error>
+
+      <mat-error
+        *ngIf="formulario.controls.rol.hasError('maxlength')">
+        El rol no puede superar los 50 caracteres.
+      </mat-error>
     </mat-form-field>
 
-    @if (!usuario) {
+    <!-- CONTRASEÑAS: SOLO AL REGISTRAR -->
+    <ng-container *ngIf="!usuario">
+
+      <!-- CONTRASEÑA -->
       <mat-form-field appearance="outline" class="w-100">
         <mat-label>Contraseña</mat-label>
-        <input matInput type="password" formControlName="password">
+
+        <input
+          matInput
+          [type]="mostrarPassword ? 'text' : 'password'"
+          formControlName="password"
+          maxlength="100"
+          autocomplete="new-password">
+
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          class="boton-ojo"
+          [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          (click)="alternarPassword()">
+
+          <mat-icon>
+            {{ mostrarPassword ? 'visibility_off' : 'visibility' }}
+          </mat-icon>
+        </button>
+
+        <mat-error
+          *ngIf="formulario.controls.password.hasError('required')">
+          La contraseña es obligatoria.
+        </mat-error>
+
+        <mat-error
+          *ngIf="formulario.controls.password.hasError('minlength')">
+          La contraseña debe tener al menos 8 caracteres.
+        </mat-error>
+
+        <mat-error
+          *ngIf="formulario.controls.password.hasError('maxlength')">
+          La contraseña no puede superar los 100 caracteres.
+        </mat-error>
       </mat-form-field>
-    }
+
+      <!-- CONFIRMAR CONTRASEÑA -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Confirmar contraseña</mat-label>
+
+        <input
+          matInput
+          [type]="mostrarConfirmarPassword ? 'text' : 'password'"
+          formControlName="confirmarPassword"
+          maxlength="100"
+          autocomplete="new-password">
+
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          class="boton-ojo"
+          [attr.aria-label]="mostrarConfirmarPassword ? 'Ocultar confirmación' : 'Mostrar confirmación'"
+          (click)="alternarConfirmarPassword()">
+
+          <mat-icon>
+            {{ mostrarConfirmarPassword ? 'visibility_off' : 'visibility' }}
+          </mat-icon>
+        </button>
+
+        <mat-error
+          *ngIf="formulario.controls.confirmarPassword.hasError('required')">
+          Debes confirmar la contraseña.
+        </mat-error>
+
+        <mat-error
+          *ngIf="
+            formulario.controls.confirmarPassword.value &&
+            formulario.hasError('contrasenasNoCoinciden')
+          ">
+          Las contraseñas no coinciden.
+        </mat-error>
+      </mat-form-field>
+
+      <!-- AVISO DE CONTRASEÑAS DIFERENTES -->
+      <p
+        class="error-contrasena"
+        *ngIf="
+          formulario.controls.confirmarPassword.touched &&
+          formulario.controls.confirmarPassword.value &&
+          formulario.hasError('contrasenasNoCoinciden')
+        ">
+        <mat-icon>error</mat-icon>
+        Las contraseñas no coinciden.
+      </p>
+
+    </ng-container>
 
   </form>
-
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
 
-  <button mat-button (click)="cancelar()">
+  <!-- CANCELAR -->
+  <button
+    mat-button
+    type="button"
+    (click)="cancelar()">
     Cancelar
   </button>
 
-  <button mat-flat-button color="primary" (click)="guardar()">
+  <!-- GUARDAR -->
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="guardar()">
     Guardar
   </button>
 

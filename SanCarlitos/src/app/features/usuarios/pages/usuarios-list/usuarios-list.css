@@ -1,3 +1,4 @@
+
 :host {
   display: block;
   min-height: 100%;
@@ -25,12 +26,10 @@
   aspect-ratio: 5.33 / 1;
   padding: 25px 35px;
   margin-bottom: 20px;
-
   background-image: url('/encabezado.png');
   background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
-
   border-radius: 13px;
   overflow: hidden;
 }
@@ -75,8 +74,11 @@
 .titulo-busqueda mat-icon {
   color: #0785d5;
   font-size: 20px;
+  width: 20px;
+  height: 20px;
 }
 
+/* CAMPOS DEL BUSCADOR Y BOTÓN */
 .campos-busqueda {
   display: flex;
   align-items: center;
@@ -99,6 +101,19 @@
   color: #075397;
 }
 
+/* Evitar que el botón para limpiar se deforme */
+.buscador button[matSuffix] {
+  flex-shrink: 0;
+}
+
+.buscador button[matSuffix] mat-icon {
+  color: #075397;
+}
+
+.buscador button[matSuffix]:hover mat-icon {
+  color: #0785d5;
+}
+
 /* BOTÓN NUEVO USUARIO */
 .btn-nuevo-usuario {
   min-height: 48px;
@@ -110,14 +125,18 @@
   font-size: 14px;
   box-shadow: 0 3px 8px rgba(0, 65, 120, 0.16);
   white-space: nowrap;
-
   position: relative;
   top: -8px;
+  flex-shrink: 0;
 }
 
 .btn-nuevo-usuario mat-icon {
   font-size: 21px;
   vertical-align: middle;
+}
+
+.btn-nuevo-usuario:hover {
+  background: linear-gradient(100deg, #0876ba, #052f57);
 }
 
 /* TARJETA DE REGISTRO */
@@ -171,6 +190,8 @@
   margin-left: auto;
   color: white;
   font-size: 23px;
+  width: 23px;
+  height: 23px;
 }
 
 /* CONTENEDOR DE TABLA */
@@ -262,23 +283,86 @@ table tr.mat-mdc-row:last-child td {
   font-weight: 700;
 }
 
+/* ESTADO DEL USUARIO */
+.estado-usuario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.estado-usuario mat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.estado-usuario.activo {
+  background: #e0f6e8;
+  color: #187344;
+}
+
+.estado-usuario.inactivo {
+  background: #fde8e8;
+  color: #b42323;
+}
+
 /* ACCIONES */
+.celda-acciones {
+  white-space: nowrap;
+}
+
 table td button {
   width: 34px;
   height: 34px;
   margin-right: 4px;
 }
 
+/* BOTÓN EDITAR */
 :host ::ng-deep .btn-editar {
   color: #0877c9 !important;
 }
 
-:host ::ng-deep .btn-eliminar {
-  color: #e04444 !important;
-}
-
 :host ::ng-deep .btn-editar mat-icon {
   color: #0877c9 !important;
+}
+
+/* BOTÓN ACTIVAR / DESACTIVAR */
+:host ::ng-deep .btn-cambiar-estado {
+  transition: transform 0.2s ease;
+}
+
+:host ::ng-deep .btn-cambiar-estado:hover {
+  transform: scale(1.08);
+}
+
+:host ::ng-deep .btn-activar,
+:host ::ng-deep .btn-activar mat-icon {
+  color: #15803d !important;
+}
+
+:host ::ng-deep .btn-desactivar,
+:host ::ng-deep .btn-desactivar mat-icon {
+  color: #dc2626 !important;
+}
+
+:host ::ng-deep .btn-cambiar-estado mat-icon {
+  font-size: 26px;
+  width: 26px;
+  height: 26px;
+  line-height: 26px;
+}
+
+/* BOTÓN ELIMINAR */
+:host ::ng-deep .btn-eliminar {
+  color: #e04444 !important;
 }
 
 :host ::ng-deep .btn-eliminar mat-icon {
@@ -293,6 +377,13 @@ table td button {
   font-size: 13px;
 }
 
+.sin-datos mat-icon {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-right: 6px;
+  color: #8ba2bb;
+}
+
 /* PAGINADOR */
 mat-paginator {
   background: white;
@@ -305,7 +396,7 @@ mat-paginator ::ng-deep .mat-mdc-paginator-container {
   min-height: 51px;
 }
 
-/* RESPONSIVE */
+/* RESPONSIVE: TABLETS */
 @media (max-width: 900px) {
   .contenedor {
     padding: 20px;
@@ -318,23 +409,40 @@ mat-paginator ::ng-deep .mat-mdc-paginator-container {
   table {
     min-width: 650px;
   }
+
+  .encabezado-info h1 {
+    font-size: 30px;
+  }
+
+  .campos-busqueda {
+    gap: 14px;
+  }
+
+  .buscador {
+    max-width: 100%;
+  }
 }
 
+/* RESPONSIVE: MÓVILES */
 @media (max-width: 600px) {
   .contenedor {
     padding: 14px;
   }
 
   .encabezado-principal {
-    flex-wrap: wrap;
+    aspect-ratio: auto;
+    min-height: 150px;
+    padding: 20px;
+    background-size: cover;
+    background-position: center;
   }
 
   .encabezado-info h1 {
-    font-size: 20px;
+    font-size: 22px;
   }
 
-  .buscador {
-    max-width: 100%;
+  .encabezado-info p {
+    font-size: 13px;
   }
 
   .tarjeta-busqueda {
@@ -342,10 +450,42 @@ mat-paginator ::ng-deep .mat-mdc-paginator-container {
   }
 
   .campos-busqueda {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .buscador {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 0;
   }
 
   .btn-nuevo-usuario {
     width: 100%;
+    top: 0;
+    margin-bottom: 10px;
+  }
+
+  .titulo-seccion {
+    padding: 12px;
+  }
+
+  .titulo-seccion h2 {
+    font-size: 13px;
+  }
+
+  .titulo-seccion p {
+    font-size: 10px;
+  }
+
+  table {
+    min-width: 650px;
+  }
+
+  mat-paginator ::ng-deep .mat-mdc-paginator-container {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px 4px;
   }
 }
