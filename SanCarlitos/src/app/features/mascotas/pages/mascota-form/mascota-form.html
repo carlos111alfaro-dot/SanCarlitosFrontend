@@ -6,7 +6,10 @@
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Nombre</mat-label>
-      <input matInput formControlName="nombre">
+      <input
+        matInput
+        formControlName="nombre"
+        placeholder="Ej. Firulais">
 
       @if (formulario.get('nombre')?.hasError('required') &&
            formulario.get('nombre')?.touched) {
@@ -16,7 +19,8 @@
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Especie</mat-label>
-      <mat-select formControlName="especie">
+      <mat-select formControlName="especie"
+                  placeholder="Ej. Perro">
         <mat-option value="Perro">Perro</mat-option>
         <mat-option value="Gato">Gato</mat-option>
         <mat-option value="Ave">Ave</mat-option>
@@ -26,12 +30,21 @@
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Raza</mat-label>
-      <input matInput formControlName="raza">
+      <input
+        matInput
+        formControlName="raza"
+        placeholder="Ej. Labrador, Pastor alemán">
+
+      @if (formulario.get('raza')?.hasError('required') &&
+           formulario.get('raza')?.touched) {
+        <mat-error>La raza es obligatoria</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Sexo</mat-label>
-      <mat-select formControlName="sexo">
+      <mat-select formControlName="sexo"
+                  placeholder="Ej. Macho">
         <mat-option value="Macho">Macho</mat-option>
         <mat-option value="Hembra">Hembra</mat-option>
       </mat-select>
@@ -39,33 +52,36 @@
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Fecha de nacimiento</mat-label>
-      <input matInput type="date" formControlName="fechaNacimiento">
+      <input
+        matInput
+        type="date"
+        formControlName="fechaNacimiento">
+
+      @if (formulario.get('fechaNacimiento')?.hasError('required') &&
+           formulario.get('fechaNacimiento')?.touched) {
+        <mat-error>La fecha de nacimiento es obligatoria</mat-error>
+      }
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Seleccionar propietario</mat-label>
 
-  <mat-label>Seleccionar propietario</mat-label>
+      <mat-select formControlName="propietarioId"
+                  placeholder="Ej. Juan Pérez">
 
-  <mat-select formControlName="propietarioId">
+        @for (propietario of propietarios; track propietario.id) {
+          <mat-option [value]="propietario.id">
+            {{ propietario.nombre }}
+          </mat-option>
+        }
 
-    @for (propietario of propietarios; track propietario.id) {
+      </mat-select>
 
-      <mat-option [value]="propietario.id">
+      <mat-error>
+        Debe seleccionar un propietario.
+      </mat-error>
 
-        {{ propietario.nombre }}
-
-      </mat-option>
-
-    }
-
-  </mat-select>
-
-  <mat-error>
-    Debe seleccionar un propietario.
-  </mat-error>
-
-</mat-form-field>
-
+    </mat-form-field>
 
   </form>
 

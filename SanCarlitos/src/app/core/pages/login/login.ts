@@ -1,3 +1,4 @@
+
 import { Component, inject } from '@angular/core';
 
 import {
@@ -11,21 +12,14 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
-
   selector: 'app-login',
-
   standalone: true,
-
   imports: [
     ReactiveFormsModule
   ],
-
   templateUrl: './login.html',
-
   styleUrl: './login.css'
-
 })
-
 export class Login {
 
   private fb = inject(FormBuilder);
@@ -39,6 +33,9 @@ export class Login {
   cargando = false;
 
   mensajeError = '';
+
+  // Control para mostrar u ocultar la contraseña.
+  mostrarPassword = false;
 
   formulario = this.fb.nonNullable.group({
 
@@ -57,6 +54,11 @@ export class Login {
     ]
 
   });
+
+  // Alternar entre contraseña visible y oculta.
+  alternarPassword(): void {
+    this.mostrarPassword = !this.mostrarPassword;
+  }
 
   iniciarSesion(): void {
 
@@ -80,10 +82,14 @@ export class Login {
 
         this.cargando = false;
 
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        const returnUrl =
+          this.route.snapshot.queryParamMap.get('returnUrl');
 
-        // EVITAR REDIRECCIONES EXTERNAS
-        if (returnUrl?.startsWith('/') && !returnUrl.startsWith('//')) {
+        // Evitar redirecciones externas.
+        if (
+          returnUrl?.startsWith('/') &&
+          !returnUrl.startsWith('//')
+        ) {
 
           this.router.navigateByUrl(returnUrl);
 
@@ -103,15 +109,18 @@ export class Login {
 
         if (error.status === 401) {
 
-          this.mensajeError = 'Usuario o contraseña incorrectos.';
+          this.mensajeError =
+            'Usuario o contraseña incorrectos.';
 
         } else if (error.status === 0) {
 
-          this.mensajeError = 'No se pudo conectar con el servidor.';
+          this.mensajeError =
+            'No se pudo conectar con el servidor.';
 
         } else {
 
-          this.mensajeError = 'Ocurrió un error al iniciar sesión.';
+          this.mensajeError =
+            'Ocurrió un error al iniciar sesión.';
 
         }
 

@@ -1,0 +1,301 @@
+
+<div class="agenda-container">
+
+  <header class="agenda-header no-imprimir">
+    <div class="header-icon">
+      <span class="material-icons">calendar_month</span>
+    </div>
+
+    <div class="header-text">
+      <h1>Agenda de citas</h1>
+      <p>Consulta las atenciones por fecha y veterinario</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-cerrar"
+      aria-label="Volver a Reportes"
+      (click)="volverAReportes()">
+      <span class="material-icons">close</span>
+    </button>
+  </header>
+
+  <main class="agenda-content">
+
+    <button
+      type="button"
+      class="btn-volver no-imprimir"
+      (click)="volverAReportes()">
+      <span class="material-icons">arrow_back</span>
+      Volver a Reportes
+    </button>
+
+    <!-- Filtro por fecha -->
+    <section class="filtros no-imprimir">
+      <div class="campo-fecha">
+        <label for="fecha">Fecha de la cita</label>
+
+        <input
+          id="fecha"
+          name="fecha"
+          type="date"
+          [(ngModel)]="fechaSeleccionada"
+          [disabled]="cargando">
+      </div>
+
+      <button
+        type="button"
+        class="btn-buscar"
+        (click)="buscar()"
+        [disabled]="cargando || !fechaSeleccionada">
+
+        <span class="material-icons">
+          {{ cargando ? 'hourglass_top' : 'search' }}
+        </span>
+
+        {{ cargando ? 'Buscando...' : 'Buscar' }}
+      </button>
+    </section>
+
+    <!-- Cargando -->
+    <section
+      class="estado estado-cargando no-imprimir"
+      *ngIf="cargando">
+
+      <span class="material-icons">hourglass_top</span>
+      <p>Cargando agenda de citas...</p>
+    </section>
+
+    <!-- Error -->
+    <section
+      class="estado estado-error no-imprimir"
+      *ngIf="!cargando && mensajeError">
+
+      <span class="material-icons">error_outline</span>
+      <p>{{ mensajeError }}</p>
+
+      <button
+        type="button"
+        class="btn-reintentar"
+        (click)="buscar()">
+        Reintentar
+      </button>
+    </section>
+
+    <!-- Resultado -->
+    <ng-container
+      *ngIf="!cargando && !mensajeError && agenda as datos">
+
+      <!-- Encabezado exclusivo de impresión individual -->
+      <section
+        class="encabezado-impresion"
+        *ngIf="veterinarioImprimir as seleccionado">
+
+        <h1>VETERINARIA SAN CARLITOS</h1>
+        <h2>AGENDA DIARIA DE ATENCIONES</h2>
+
+        <p>
+          <strong>Veterinario:</strong>
+          {{ seleccionado.veterinario }}
+        </p>
+
+        <p>
+          <strong>Especialidad:</strong>
+          {{ seleccionado.especialidad || 'Sin especialidad registrada' }}
+        </p>
+
+        <p>
+          <strong>Fecha:</strong>
+          {{ datos.fecha | date:'dd/MM/yyyy' }}
+        </p>
+      </section>
+
+      <!-- Resumen general: oculto en impresión individual -->
+      <section
+        class="resumen no-imprimir"
+        *ngIf="!veterinarioImprimir">
+
+        <div class="resumen-fecha">
+          <span class="material-icons">event</span>
+
+          <h2>
+            Agenda del día:
+            {{ datos.fecha | date:'dd/MM/yyyy' }}
+          </h2>
+        </div>
+
+        <div class="resumen-total">
+          Total de consultas:
+          <strong>{{ datos.totalConsultas }}</strong>
+        </div>
+      </section>
+
+      <!-- Sin consultas -->
+      <section
+        class="estado estado-vacio no-imprimir"
+        *ngIf="datos.totalConsultas === 0">
+
+        <span class="material-icons">event_available</span>
+
+        <h3>No hay consultas registradas</h3>
+
+        <p>
+          No existen atenciones registradas para la fecha seleccionada.
+        </p>
+      </section>
+
+      <!-- Veterinarios con consultas -->
+      <section
+        class="veterinario-card"
+        *ngFor="let veterinario of datos.veterinarios"
+        [class.oculto-impresion]="
+          veterinarioImprimir !== null &&
+          veterinarioImprimir.veterinarioId !== veterinario.veterinarioId
+        ">
+
+        <header class="veterinario-header">
+
+          <div>
+            <h3>{{ veterinario.veterinario }}</h3>
+
+            <p>
+              {{ veterinario.especialidad || 'Sin especialidad registrada' }}
+            </p>
+          </div>
+
+          <div class="veterinario-totales">
+
+            <span>
+              {{ veterinario.cantidadConsultas }}
+              {{
+                veterinario.cantidadConsultas === 1
+                  ? 'consulta'
+                  : 'consultas'
+              }}
+            </span>
+
+            <strong>
+              {{ veterinario.importeTotal | number:'1.2-2' }} Bs
+            </strong>
+
+          </div>
+        </header>
+
+        <!-- Tabla de atenciones -->
+        <div
+          class="tabla-contenedor"
+          *ngIf="veterinario.atenciones?.length">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Mascota</th>
+                <th>Especie</th>
+                <th>Propietario</th>
+                <th>Celular</th>
+                <th>Motivo</th>
+                <th>Diagnóstico</th>
+                <th>Costo</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let atencion of veterinario.atenciones">
+                <td>{{ atencion.hora }}</td>
+                <td>{{ atencion.mascota }}</td>
+                <td>{{ atencion.especie }}</td>
+                <td>{{ atencion.propietario }}</td>
+                <td>{{ atencion.celularPropietario || '—' }}</td>
+                <td>{{ atencion.motivo }}</td>
+                <td>{{ atencion.diagnostico || 'Pendiente' }}</td>
+                <td>{{ atencion.costo | number:'1.2-2' }} Bs</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Firma, solo para impresión individual -->
+        <div
+          class="firma-veterinario"
+          *ngIf="veterinarioImprimir !== null">
+
+          <p>
+            Total de consultas:
+            <strong>{{ veterinario.cantidadConsultas }}</strong>
+          </p>
+
+          <p>
+            Importe total:
+            <strong>
+              {{ veterinario.importeTotal | number:'1.2-2' }} Bs
+            </strong>
+          </p>
+
+          <div class="linea-firma">
+            Firma del veterinario
+          </div>
+        </div>
+
+        <!-- Botón individual -->
+        <div class="acciones-veterinario no-imprimir">
+          <button
+            type="button"
+            class="btn-imprimir-individual"
+            (click)="imprimirVeterinario(veterinario)">
+
+            <span class="material-icons">print</span>
+            Imprimir este veterinario
+          </button>
+        </div>
+
+      </section>
+
+      <!-- Totales generales -->
+      <footer
+        class="resumen-final no-imprimir"
+        *ngIf="!veterinarioImprimir">
+
+        <div>
+          <span>Veterinarios con consultas</span>
+          <strong>{{ datos.veterinarios.length }}</strong>
+        </div>
+
+        <div>
+          <span>Total de consultas</span>
+          <strong>{{ datos.totalConsultas }}</strong>
+        </div>
+
+        <div>
+          <span>Importe total</span>
+          <strong>
+            {{ datos.importeTotalConsultas | number:'1.2-2' }} Bs
+          </strong>
+        </div>
+
+      </footer>
+
+      <!-- Impresión general -->
+      <div
+        class="acciones no-imprimir"
+        *ngIf="datos.totalConsultas > 0 && !veterinarioImprimir">
+
+        <button
+          type="button"
+          class="btn-imprimir"
+          (click)="imprimir()">
+
+          <span class="material-icons">print</span>
+          Imprimir agenda completa
+        </button>
+      </div>
+
+    </ng-container>
+
+    <!-- Pie de página impreso -->
+    <footer class="pie-impresion">
+      Veterinaria San Carlitos
+    </footer>
+
+  </main>
+</div>

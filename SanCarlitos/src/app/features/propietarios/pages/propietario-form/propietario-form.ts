@@ -46,7 +46,6 @@ export class PropietarioForm implements OnInit {
     celular: ['', Validators.required],
     direccion: ['', Validators.required],
     correo: ['', Validators.required],
-    fechaRegistro: ['', Validators.required]
   });
 
   ngOnInit(): void {
@@ -61,7 +60,6 @@ export class PropietarioForm implements OnInit {
         celular: this.propietario.celular,
         direccion: this.propietario.direccion,
         correo: this.propietario.correo,
-        fechaRegistro: this.propietario.fechaRegistro
       });
 
     }

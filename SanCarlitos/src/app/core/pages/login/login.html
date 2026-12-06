@@ -12,11 +12,15 @@
       >
 
       <div class="image-overlay">
+
         <div class="paw-icon">🐾</div>
 
         <h2>Cuidamos a quienes<br>más amas</h2>
 
-        <p>El bienestar de tus mascotas es nuestra prioridad.</p>
+        <p>
+          El bienestar de tus mascotas es nuestra prioridad.
+        </p>
+
       </div>
 
     </div>
@@ -24,31 +28,37 @@
     <!-- LADO DERECHO: FORMULARIO -->
     <div class="login-content">
 
-      
-<div class="login-header">
+      <!-- ENCABEZADO -->
+      <div class="login-header">
 
-  <div class="brand-logo">
-    <img
-      src="/logo-san-carlitos.png"
-      alt="Símbolo veterinario San Carlitos"
-    >
-  </div>
+        <div class="brand-logo">
 
-  <h1>San Carlitos</h1>
+          <img
+            src="/logo-san-carlitos.png"
+            alt="Símbolo veterinario San Carlitos"
+          >
 
-  <div class="brand-subtitle">
-    <span></span>
-    <p>Sistema Veterinario</p>
-    <span></span>
-  </div>
+        </div>
 
-  <p class="welcome">
-    Iniciar sesión en el sistema
-  </p>
+        <h1>San Carlitos</h1>
 
-</div>
+        <div class="brand-subtitle">
 
+          <span></span>
 
+          <p>Sistema Veterinario</p>
+
+          <span></span>
+
+        </div>
+
+        <p class="welcome">
+          Iniciar sesión en el sistema
+        </p>
+
+      </div>
+
+      <!-- FORMULARIO -->
       <form
         [formGroup]="formulario"
         (ngSubmit)="iniciarSesion()"
@@ -58,12 +68,15 @@
         <div class="form-group">
 
           <label for="nombreUsuario">
+
             <img
               src="/usuario.png"
-              alt="Usuario"
+              alt=""
               class="field-icon"
             >
+
             Nombre de usuario
+
           </label>
 
           <input
@@ -78,9 +91,11 @@
             formulario.controls.nombreUsuario.touched &&
             formulario.controls.nombreUsuario.invalid
           ) {
+
             <small class="error">
               El nombre de usuario es obligatorio.
             </small>
+
           }
 
         </div>
@@ -89,60 +104,155 @@
         <div class="form-group">
 
           <label for="password">
+
             <img
               src="/candado.png"
-              alt="Contraseña"
+              alt=""
               class="field-icon"
             >
+
             Contraseña
+
           </label>
 
-          <input
-            id="password"
-            type="password"
-            formControlName="password"
-            placeholder="Ingrese su contraseña"
-            autocomplete="current-password"
-          >
+          <!-- CAMPO CON BOTÓN PARA VER U OCULTAR -->
+          <div class="password-wrapper">
+
+            <input
+              id="password"
+              [type]="mostrarPassword ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Ingrese su contraseña"
+              autocomplete="current-password"
+            >
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="alternarPassword()"
+              [attr.aria-label]="mostrarPassword
+                ? 'Ocultar contraseña'
+                : 'Mostrar contraseña'"
+              [attr.aria-pressed]="mostrarPassword"
+              [disabled]="cargando"
+              tabindex="0"
+            >
+
+              @if (mostrarPassword) {
+
+                <!-- OJO CERRADO / OCULTAR -->
+                <svg
+                  class="eye-icon"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 3l18 18"
+                  />
+                  <path
+                    d="M10.6 10.6a2 2 0 0 0 2.8 2.8"
+                  />
+                  <path
+                    d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a11.8 11.8 0 0 1-3 4.1"
+                  />
+                  <path
+                    d="M6.6 6.6A12.1 12.1 0 0 0 2.5 12c1 2.5 4.5 7 9.5 7a10.5 10.5 0 0 0 4-.8"
+                  />
+                </svg>
+
+              } @else {
+
+                <!-- OJO ABIERTO / MOSTRAR -->
+                <svg
+                  class="eye-icon"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"
+                  />
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="3"
+                  />
+                </svg>
+
+              }
+
+            </button>
+
+          </div>
 
           @if (
             formulario.controls.password.touched &&
             formulario.controls.password.invalid
           ) {
+
             <small class="error">
               La contraseña es obligatoria.
             </small>
+
           }
 
         </div>
 
         <!-- MENSAJE DE ERROR -->
         @if (mensajeError) {
-          <div class="alert-error">
+
+          <div
+            class="alert-error"
+            role="alert"
+          >
             {{ mensajeError }}
           </div>
+
         }
 
-        <!-- BOTÓN -->
+        <!-- BOTÓN INICIAR SESIÓN -->
         <button
           type="submit"
+          class="btn-login"
           [disabled]="cargando"
         >
 
           @if (cargando) {
-            Iniciando sesión...
+
+            <span class="texto-cargando">
+              Iniciando sesión...
+            </span>
+
           } @else {
-            <span>➜</span>
-            Iniciar sesión
+
+            <span class="flecha-login">➜</span>
+
+            <span>Iniciar sesión</span>
+
           }
 
         </button>
 
       </form>
 
+      <!-- PIE -->
       <div class="login-footer">
+
         <span>🐾</span>
+
         <p>Bienvenido a San Carlitos</p>
+
       </div>
 
     </div>

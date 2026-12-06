@@ -1,0 +1,574 @@
+
+:host {
+  display: block;
+  color: #172b4d;
+}
+
+.agenda-container {
+  max-width: 1250px;
+  margin: 28px auto;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 5px 22px rgba(20, 50, 90, 0.09);
+}
+
+.agenda-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px;
+  background: linear-gradient(110deg, #0865b5, #087fce);
+  color: white;
+}
+
+.header-icon .material-icons {
+  font-size: 34px;
+}
+
+.header-text {
+  flex: 1;
+}
+
+.header-text h1 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.header-text p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.btn-cerrar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+}
+
+.btn-cerrar .material-icons {
+  font-size: 27px;
+}
+
+.agenda-content {
+  padding: 24px;
+}
+
+.btn-volver,
+.btn-imprimir,
+.btn-imprimir-individual,
+.btn-reintentar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-volver {
+  background: #e9eef7;
+  color: #17365e;
+  margin-bottom: 24px;
+}
+
+.btn-volver .material-icons,
+.btn-imprimir .material-icons,
+.btn-imprimir-individual .material-icons {
+  font-size: 20px;
+}
+
+.filtros {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.campo-fecha {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, 100%);
+}
+
+.campo-fecha label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.campo-fecha input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #c6d0df;
+  border-radius: 8px;
+  background: white;
+  color: #172b4d;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.btn-buscar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 150px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #086bc1;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-buscar:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 20px;
+  margin: 8px 0 20px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.estado p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.estado > .material-icons {
+  font-size: 34px;
+}
+
+.estado-cargando {
+  background: #eef7ff;
+  color: #145b91;
+}
+
+.estado-error {
+  background: #fff0f0;
+  color: #a52222;
+}
+
+.estado-vacio {
+  background: #eef7ff;
+  color: #145b91;
+}
+
+.estado-vacio h3 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.estado-vacio p {
+  margin: 0;
+}
+
+.btn-reintentar {
+  background: #a52222;
+  color: white;
+}
+
+.resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 15px 18px;
+  margin-bottom: 20px;
+  border-radius: 9px;
+  background: #e1f2ff;
+  color: #075ba6;
+}
+
+.resumen-fecha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.resumen-fecha .material-icons {
+  font-size: 28px;
+}
+
+.resumen-fecha h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.resumen-total {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.veterinario-card {
+  margin-bottom: 22px;
+  border: 1px solid #dbe4ef;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.veterinario-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 18px;
+  background: #f1f6fc;
+}
+
+.veterinario-header h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.veterinario-header p {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.veterinario-totales {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.veterinario-totales strong {
+  color: #075ba6;
+  font-size: 16px;
+}
+
+.tabla-contenedor {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+thead {
+  background: #dce5f0;
+}
+
+th,
+td {
+  padding: 12px 10px;
+  border: 1px solid #e0e6ee;
+  text-align: left;
+}
+
+th {
+  font-weight: 700;
+}
+
+tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.acciones-veterinario {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 18px;
+  border-top: 1px solid #e0e6ee;
+  background: #fff;
+}
+
+.btn-imprimir-individual {
+  background: #e1f2ff;
+  color: #075ba6;
+}
+
+.btn-imprimir {
+  background: #086bc1;
+  color: white;
+}
+
+.btn-reintentar {
+  background: #a52222;
+  color: white;
+}
+
+.resumen-final {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 25px;
+}
+
+.resumen-final div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 17px;
+  border-radius: 9px;
+  background: #f0f6fd;
+}
+
+.resumen-final span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.resumen-final strong {
+  color: #075ba6;
+  font-size: 20px;
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+
+.encabezado-impresion,
+.firma-veterinario,
+.pie-impresion {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .agenda-container {
+    margin: 12px;
+  }
+
+  .agenda-content {
+    padding: 16px;
+  }
+
+  .agenda-header {
+    padding: 16px;
+  }
+
+  .header-text h1 {
+    font-size: 20px;
+  }
+
+  .filtros {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .campo-fecha {
+    width: 100%;
+  }
+
+  .btn-buscar {
+    width: 100%;
+  }
+
+  .resumen-fecha h2 {
+    font-size: 16px;
+  }
+
+  .veterinario-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .veterinario-totales {
+    align-items: flex-start;
+  }
+
+  .resumen-final {
+    grid-template-columns: 1fr;
+  }
+
+  .tabla-contenedor {
+    overflow-x: auto;
+  }
+}
+
+@page {
+  size: A4 landscape;
+  margin: 12mm;
+}
+
+@media print {
+  :host {
+    color: #111;
+    font-size: 10px;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  .agenda-container {
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .agenda-header,
+  .no-imprimir,
+  .acciones-veterinario,
+  .btn-volver,
+  .btn-cerrar,
+  .filtros,
+  .acciones,
+  .estado-cargando,
+  .estado-error,
+  .estado-vacio {
+    display: none !important;
+  }
+
+  .agenda-content {
+    padding: 0;
+  }
+
+  .encabezado-impresion {
+    display: block;
+    text-align: center;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #222;
+  }
+
+  .encabezado-impresion h1 {
+    margin: 0 0 5px;
+    font-size: 18px;
+  }
+
+  .encabezado-impresion h2 {
+    margin: 0 0 12px;
+    font-size: 14px;
+  }
+
+  .encabezado-impresion p {
+    margin: 4px 0;
+    font-size: 11px;
+  }
+
+  .veterinario-card {
+    margin-bottom: 16px;
+    border: 1px solid #999;
+    border-radius: 0;
+    overflow: visible;
+    break-inside: avoid;
+  }
+
+  .veterinario-header {
+    padding: 9px;
+    background: #eee !important;
+    color: #111;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .veterinario-header h3 {
+    font-size: 12px;
+  }
+
+  .veterinario-header p,
+  .veterinario-totales {
+    color: #111;
+  }
+
+  .veterinario-totales strong {
+    color: #111;
+  }
+
+  .tabla-contenedor {
+    overflow: visible;
+  }
+
+  table {
+    width: 100%;
+    table-layout: auto;
+    font-size: 9px;
+  }
+
+  th,
+  td {
+    padding: 6px 5px;
+    border: 1px solid #999;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  thead {
+    display: table-header-group;
+    background: #eee !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  .oculto-impresion {
+    display: none !important;
+  }
+
+  .firma-veterinario {
+    display: block;
+    padding: 12px;
+    font-size: 11px;
+    break-inside: avoid;
+  }
+
+  .linea-firma {
+    width: 240px;
+    margin: 45px auto 0;
+    padding-top: 7px;
+    border-top: 1px solid #333;
+    text-align: center;
+  }
+
+  .pie-impresion {
+    display: block;
+    margin-top: 20px;
+    padding-top: 8px;
+    border-top: 1px solid #aaa;
+    text-align: center;
+    font-size: 9px;
+  }
+
+  .resumen-final {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .resumen-final div {
+    padding: 8px;
+    border: 1px solid #aaa;
+    border-radius: 0;
+    background: white;
+  }
+
+  .resumen-final span,
+  .resumen-final strong {
+    color: #111;
+  }
+}

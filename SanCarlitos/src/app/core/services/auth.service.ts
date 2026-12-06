@@ -166,4 +166,39 @@ export class AuthService {
     return '/inicio';
   }
 
+  // SOLICITAR CÓDIGO DE RECUPERACIÓN
+solicitarCodigoRecuperacion(datos: {
+  nombreUsuario: string;
+  correo: string;
+}): Observable<{ mensaje: string }> {
+  return this.http.post<{ mensaje: string }>(
+    `${this.apiUrl}/autenticacion/solicitar-recuperacion`,
+    datos
+  );
+}
+
+// VERIFICAR CÓDIGO
+verificarCodigoRecuperacion(datos: {
+  nombreUsuario: string;
+  codigo: string;
+}): Observable<{ mensaje: string; tokenRecuperacion: string }> {
+  return this.http.post<{
+    mensaje: string;
+    tokenRecuperacion: string;
+  }>(
+    `${this.apiUrl}/autenticacion/verificar-codigo`,
+    datos
+  );
+}
+
+// RESTABLECER CONTRASEÑA
+restablecerContrasena(datos: {
+  tokenRecuperacion: string;
+  nuevaPassword: string;
+}): Observable<{ mensaje: string }> {
+  return this.http.post<{ mensaje: string }>(
+    `${this.apiUrl}/autenticacion/restablecer-contrasena`,
+    datos
+  );
+}
 }

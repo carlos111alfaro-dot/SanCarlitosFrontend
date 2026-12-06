@@ -1,4 +1,6 @@
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<link
+  href="https://fonts.googleapis.com/icon?family=Material+Icons"
+  rel="stylesheet">
 
 <div class="layout">
 
@@ -52,8 +54,9 @@
 
         <span class="menu-titulo">GENERAL</span>
 
-        <a routerLink="/inicio"
-           routerLinkActive="activo">
+        <a
+          routerLink="/inicio"
+          routerLinkActive="activo">
 
           <i class="material-icons">dashboard</i>
           <span>Inicio</span>
@@ -65,16 +68,18 @@
       <!-- OPCIONES COMPARTIDAS -->
       <span class="menu-titulo">GESTIÓN VETERINARIA</span>
 
-      <a routerLink="/mascotas"
-         routerLinkActive="activo">
+      <a
+        routerLink="/mascotas"
+        routerLinkActive="activo">
 
         <i class="material-icons">pets</i>
         <span>Mascotas</span>
 
       </a>
 
-      <a routerLink="/propietarios"
-         routerLinkActive="activo">
+      <a
+        routerLink="/propietarios"
+        routerLinkActive="activo">
 
         <i class="material-icons">people</i>
         <span>Propietarios</span>
@@ -86,34 +91,51 @@
 
         <span class="menu-titulo">GESTIÓN ADMINISTRATIVA</span>
 
-        <a routerLink="/veterinarios"
-           routerLinkActive="activo">
+        <a
+          routerLink="/veterinarios"
+          routerLinkActive="activo">
 
           <i class="material-icons">medical_services</i>
           <span>Veterinarios</span>
 
         </a>
 
-        <a routerLink="/consultas"
-           routerLinkActive="activo">
+        <a
+          routerLink="/consultas"
+          routerLinkActive="activo">
 
           <i class="material-icons">event_note</i>
           <span>Consultas</span>
 
         </a>
 
+        <!-- NUEVA OPCIÓN: REPORTES -->
+        <span class="menu-titulo">INFORMES Y REPORTES</span>
+
+        <a
+          routerLink="/reportes"
+          routerLinkActive="activo">
+
+          <i class="material-icons">assessment</i>
+          <span>Reportes</span>
+
+        </a>
+
+        <!-- ADMINISTRACIÓN -->
         <span class="menu-titulo">ADMINISTRACIÓN</span>
 
-        <a routerLink="/usuarios"
-           routerLinkActive="activo">
+        <a
+          routerLink="/usuarios"
+          routerLinkActive="activo">
 
           <i class="material-icons">manage_accounts</i>
           <span>Usuarios</span>
 
         </a>
 
-        <a routerLink="/administracion"
-           routerLinkActive="activo">
+        <a
+          routerLink="/administracion"
+          routerLinkActive="activo">
 
           <i class="material-icons">settings</i>
           <span>Administración</span>
@@ -127,10 +149,11 @@
     <!-- CERRAR SESIÓN -->
     <div class="sidebar-footer">
 
-      <button type="button" (click)="cerrarSesion()">
+      <button
+        type="button"
+        (click)="cerrarSesion()">
 
         <i class="material-icons">logout</i>
-
         <span>Cerrar sesión</span>
 
       </button>

@@ -1,0 +1,196 @@
+
+<div class="pagina-ingresos">
+
+  <header class="encabezado">
+    <div class="titulo-contenido">
+      <div class="icono-titulo" aria-hidden="true">Bs</div>
+
+      <div>
+        <h1>Ingresos por veterinario</h1>
+        <p>
+          Consulta los ingresos generados por cada veterinario
+          en un rango de fechas.
+        </p>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="btn-imprimir"
+      (click)="imprimir()"
+      [disabled]="!reporte || cargando">
+      <span aria-hidden="true">▣</span>
+      Imprimir
+    </button>
+  </header>
+
+  <!-- Botón para volver al menú de reportes -->
+  <div class="acciones-superiores">
+    <button
+      type="button"
+      class="btn-volver"
+      (click)="volverAReportes()">
+      <span aria-hidden="true">←</span>
+      Volver a Reportes
+    </button>
+  </div>
+
+  <!-- Filtros por rango de fechas -->
+  <section class="filtros">
+    <div class="campo">
+      <label for="fechaInicio">Fecha de inicio</label>
+      <input
+        id="fechaInicio"
+        type="date"
+        [(ngModel)]="fechaInicio">
+    </div>
+
+    <div class="campo">
+      <label for="fechaFin">Fecha de fin</label>
+      <input
+        id="fechaFin"
+        type="date"
+        [(ngModel)]="fechaFin">
+    </div>
+
+    <button
+      type="button"
+      class="btn-buscar"
+      (click)="buscar()"
+      [disabled]="cargando">
+      <span aria-hidden="true">⌕</span>
+      {{ cargando ? 'Buscando...' : 'Buscar' }}
+    </button>
+  </section>
+
+  <!-- Mensajes -->
+  <div class="mensaje-error" *ngIf="mensajeError">
+    {{ mensajeError }}
+  </div>
+
+  <div class="estado-cargando" *ngIf="cargando">
+    <span class="indicador-carga"></span>
+    Consultando los ingresos de los veterinarios...
+  </div>
+
+  <!-- Resultado del reporte -->
+  <ng-container *ngIf="reporte && !cargando">
+
+    <!-- Resumen general -->
+    <section class="tarjeta-total">
+      <div class="total-icono" aria-hidden="true">Bs</div>
+
+      <div class="total-descripcion">
+        <span>Total de ingresos</span>
+        <small>
+          Del {{ reporte.inicio | date:'dd/MM/yyyy' }}
+          al {{ reporte.fin | date:'dd/MM/yyyy' }}
+        </small>
+      </div>
+
+      <strong>
+        {{ formatearImporte(reporte.resumenGeneral.ingresoTotal) }} Bs
+      </strong>
+    </section>
+
+    <!-- Tabla de ingresos -->
+    <section class="tabla-contenedor">
+
+      <div class="tabla-encabezado">
+        <div>
+          <h2>Detalle de ingresos por veterinario</h2>
+          <p>Resumen de consultas y tratamientos del período seleccionado.</p>
+        </div>
+
+        <span class="contador">
+          {{ reporte.veterinarios.length }}
+          veterinario(s)
+        </span>
+      </div>
+
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>N.º</th>
+              <th>Veterinario</th>
+              <th>Cant. de consultas</th>
+              <th>Ingresos por consultas</th>
+              <th>Ingresos por tratamientos</th>
+              <th>Total generado</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr
+              *ngFor="let veterinario of reporte.veterinarios; let i = index">
+
+              <td>{{ i + 1 }}</td>
+
+              <td class="nombre-veterinario">
+                {{ veterinario.veterinarioNombre }}
+              </td>
+
+              <td class="centrado">
+                {{ veterinario.cantidadConsultas }}
+              </td>
+
+              <td class="importe">
+                {{ formatearImporte(veterinario.ingresosConsultas) }} Bs
+              </td>
+
+              <td class="importe">
+                {{ formatearImporte(veterinario.ingresosTratamientos) }} Bs
+              </td>
+
+              <td class="importe total-fila">
+                {{ formatearImporte(veterinario.ingresoTotal) }} Bs
+              </td>
+            </tr>
+
+            <tr *ngIf="!reporte.veterinarios?.length">
+              <td colspan="6" class="sin-datos">
+                No se encontraron ingresos para el período seleccionado.
+              </td>
+            </tr>
+          </tbody>
+
+          <tfoot *ngIf="reporte.veterinarios?.length">
+            <tr>
+              <td colspan="2">TOTAL GENERAL</td>
+
+              <td class="centrado">
+                {{ reporte.resumenGeneral.cantidadConsultas }}
+              </td>
+
+              <td class="importe">
+                {{ formatearImporte(
+                  reporte.resumenGeneral.ingresosConsultas
+                ) }} Bs
+              </td>
+
+              <td class="importe">
+                {{ formatearImporte(
+                  reporte.resumenGeneral.ingresosTratamientos
+                ) }} Bs
+              </td>
+
+              <td class="importe total-fila">
+                {{ formatearImporte(
+                  reporte.resumenGeneral.ingresoTotal
+                ) }} Bs
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="pie-tabla" *ngIf="reporte.veterinarios?.length">
+        Reporte generado para el período seleccionado.
+      </div>
+
+    </section>
+
+  </ng-container>
+
+</div>

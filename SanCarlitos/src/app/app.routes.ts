@@ -1,4 +1,3 @@
-
 import { Routes } from '@angular/router';
 
 // COMPONENTES PRINCIPALES
@@ -180,6 +179,57 @@ export const routes: Routes = [
         loadComponent: () => import(
           './core/pages/administracion/administracion'
         ).then(m => m.Administracion),
+
+        canActivate: [roleGuard],
+
+        data: {
+          roles: ['Administrador']
+        }
+      },
+
+      // ======================================
+      // AGENDA DE CITAS: SOLO ADMINISTRADOR
+      // ======================================
+      {
+        path: 'reportes/agenda',
+
+        loadComponent: () => import(
+          './features/reportes/pages/agenda-citas/agenda-citas'
+        ).then(m => m.AgendaCitas),
+
+        canActivate: [roleGuard],
+
+        data: {
+          roles: ['Administrador']
+        }
+      },
+
+      // ======================================
+      // INGRESOS POR VETERINARIO: SOLO ADMINISTRADOR
+      // ======================================
+      {
+        path: 'reportes/ingresos',
+
+        loadComponent: () => import(
+          './features/reportes/pages/ingresos-veterinario/ingresos-veterinario'
+        ).then(m => m.IngresosVeterinario),
+
+        canActivate: [roleGuard],
+
+        data: {
+          roles: ['Administrador']
+        }
+      },
+
+      // ======================================
+      // REPORTES: SOLO ADMINISTRADOR
+      // ======================================
+      {
+        path: 'reportes',
+
+        loadComponent: () => import(
+          './features/reportes/reporte-list/reportes'
+        ).then(m => m.Reportes),
 
         canActivate: [roleGuard],
 

@@ -10,44 +10,53 @@
 
   </header>
 
-  <!-- BUSCADOR -->
-  <section class="tarjeta-busqueda">
+<!-- BUSCADOR -->
+<section class="tarjeta-busqueda">
 
-    <div class="titulo-busqueda">
-      <mat-icon>search</mat-icon>
-      <strong>Buscar veterinarios</strong>
-    </div>
+  <div class="titulo-busqueda">
+    <mat-icon>search</mat-icon>
+    <strong>Buscar veterinarios</strong>
+  </div>
 
-    <div class="campos-busqueda">
+  <div class="campos-busqueda">
 
-      <mat-form-field appearance="outline" class="buscador">
+    <mat-form-field appearance="outline" class="buscador">
+      <mat-label>Buscar veterinario</mat-label>
 
-        <mat-label>Buscar veterinario</mat-label>
+      <input
+        matInput
+        placeholder="Nombre, apellido o especialidad"
+        [(ngModel)]="filtro"
+        (keyup)="buscar($event)">
 
-        <input
-          matInput
-          placeholder="Nombre, apellido o especialidad"
-          [(ngModel)]="filtro"
-          (keyup)="buscar($event)">
+        <button
+          *ngIf="filtro"
+          mat-icon-button
+          matSuffix
+          type="button"
+          aria-label="Limpiar búsqueda"
+          matTooltip="Limpiar búsqueda"
+          (click)="limpiarBusqueda()">
 
-        <mat-icon matSuffix>person_search</mat-icon>
+          <mat-icon>close</mat-icon>
+        </button>
 
-      </mat-form-field>
+      <mat-icon matSuffix>person_search</mat-icon>
+    </mat-form-field>
 
-      <!-- BOTÓN NUEVO VETERINARIO -->
-      <button
-        mat-flat-button
-        class="btn-nuevo-veterinario"
-        (click)="nuevo()">
+    <button
+      mat-flat-button
+      class="btn-nuevo-veterinario"
+      (click)="nuevo()">
 
-        <mat-icon>add</mat-icon>
-        Nuevo veterinario
+      <mat-icon>add</mat-icon>
+      Nuevo veterinario
 
-      </button>
+    </button>
 
-    </div>
+  </div>
 
-  </section>
+</section>
 
   <!-- REGISTRO DE VETERINARIOS -->
   <section class="tarjeta-registro">

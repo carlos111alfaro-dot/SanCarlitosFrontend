@@ -6,7 +6,10 @@
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Nombre</mat-label>
-      <input matInput formControlName="nombre">
+      <input
+        matInput
+        formControlName="nombre"
+        placeholder="Ej. Carlos">
 
       @if (formulario.get('nombre')?.hasError('required') &&
            formulario.get('nombre')?.touched) {
@@ -16,7 +19,10 @@
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Apellido</mat-label>
-      <input matInput formControlName="apellido">
+      <input
+        matInput
+        formControlName="apellido"
+        placeholder="Ej. Alfaro Gómez">
 
       @if (formulario.get('apellido')?.hasError('required') &&
            formulario.get('apellido')?.touched) {
@@ -26,17 +32,42 @@
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Especialidad</mat-label>
-      <input matInput formControlName="especialidad">
+      <input
+        matInput
+        formControlName="especialidad"
+        placeholder="Ej. Medicina veterinaria">
+
+      @if (formulario.get('especialidad')?.hasError('required') &&
+           formulario.get('especialidad')?.touched) {
+        <mat-error>La especialidad es obligatoria</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Celular</mat-label>
-      <input matInput formControlName="celular">
+      <input
+        matInput
+        type="tel"
+        formControlName="celular"
+        placeholder="Ej. 72912345">
+
+      @if (formulario.get('celular')?.hasError('required') &&
+           formulario.get('celular')?.touched) {
+        <mat-error>El celular es obligatorio</mat-error>
+      }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Matrícula Profesional</mat-label>
-      <input matInput formControlName="matriculaProfesional">
+      <input
+        matInput
+        formControlName="matriculaProfesional"
+        placeholder="Ej. MV-2026-001">
+
+      @if (formulario.get('matriculaProfesional')?.hasError('required') &&
+           formulario.get('matriculaProfesional')?.touched) {
+        <mat-error>La matrícula profesional es obligatoria</mat-error>
+      }
     </mat-form-field>
 
   </form>
@@ -54,4 +85,3 @@
   </button>
 
 </mat-dialog-actions>
-

@@ -1,0 +1,71 @@
+
+<div class="reportes-contenedor">
+
+  <header class="encabezado-reportes">
+    <div class="icono-principal">
+      <span class="material-icons">bar_chart</span>
+    </div>
+
+    <div>
+      <h1>Reportes</h1>
+      <p>Seleccione el tipo de reporte que desea consultar.</p>
+    </div>
+  </header>
+
+  <div class="tarjetas-reportes">
+
+    <!-- AGENDA DE CITAS -->
+    <article class="tarjeta tarjeta-azul">
+
+      <div class="icono-tarjeta">
+        <span class="material-icons">calendar_month</span>
+      </div>
+
+      <h2>Agenda de citas</h2>
+
+      <p>
+        Consulta las citas programadas para el día seleccionado
+        y los horarios de atención de cada veterinario.
+      </p>
+
+      <button
+        type="button"
+        class="boton boton-azul"
+        (click)="consultarAgenda()">
+
+        Consultar
+        <span class="material-icons">arrow_forward</span>
+
+      </button>
+
+    </article>
+
+    <!-- INGRESOS POR VETERINARIO -->
+    <article class="tarjeta tarjeta-morada">
+
+      <div class="icono-tarjeta">
+        <span class="material-icons">payments</span>
+      </div>
+
+      <h2>Ingresos por veterinario</h2>
+
+      <p>
+        Consulta los ingresos generados por cada veterinario
+        durante un rango de fechas.
+      </p>
+
+      <button
+        type="button"
+        class="boton boton-morado"
+        (click)="consultarIngresos()">
+
+        Consultar
+        <span class="material-icons">arrow_forward</span>
+
+      </button>
+
+    </article>
+
+  </div>
+
+</div>

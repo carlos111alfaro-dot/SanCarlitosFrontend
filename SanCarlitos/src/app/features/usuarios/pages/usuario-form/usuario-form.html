@@ -1,4 +1,3 @@
-
 <h2 mat-dialog-title>{{ titulo }}</h2>
 
 <mat-dialog-content>
@@ -11,6 +10,7 @@
       <input
         matInput
         formControlName="nombreUsuario"
+        placeholder="Ej. juanperez"
         maxlength="100">
 
       <mat-error
@@ -37,6 +37,7 @@
         matInput
         type="email"
         formControlName="correo"
+        placeholder="Ej. juan@gmail.com"
         maxlength="150">
 
       <mat-error
@@ -59,12 +60,16 @@
     <mat-form-field appearance="outline" class="w-100">
       <mat-label>Rol del usuario</mat-label>
 
-      <mat-select formControlName="rol">
+      <mat-select
+        formControlName="rol"
+        placeholder="Selecciona un rol">
+
         <mat-option
           *ngFor="let rol of roles"
           [value]="rol">
           {{ rol }}
         </mat-option>
+
       </mat-select>
 
       <mat-error
@@ -89,6 +94,7 @@
           matInput
           [type]="mostrarPassword ? 'text' : 'password'"
           formControlName="password"
+          placeholder="Ej. MiClave123"
           maxlength="100"
           autocomplete="new-password">
 
@@ -129,6 +135,7 @@
           matInput
           [type]="mostrarConfirmarPassword ? 'text' : 'password'"
           formControlName="confirmarPassword"
+          placeholder="Repite la contraseña"
           maxlength="100"
           autocomplete="new-password">
 
